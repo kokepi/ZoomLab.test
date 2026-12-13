@@ -1,0 +1,98 @@
+# 端末内ズームの実験アプリ ZoomLab をビルドする。
+#
+# - RF-DETR Nano の CoreML はここで毎回作る（重みは repo.roboflow.com。大きいのでリポジトリに入れない）
+# - 変換した CoreML と PyTorch が同じ物を見つけるかを macOS で確かめる（Linux では CoreML を動かせない）
+# - Secrets（APPLE_TEAM_ID / ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_P8_BASE64）が揃っていれば TestFlight に上げる。
+#   揃っていなければ署名なしでビルドが通るかだけを見る
+# 文書（*.md / docs/）だけの push では動かない。
+name: iOS ZoomLab
+
+on:
+  push:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+  workflow_dispatch:
+
+concurrency:
+  group: zoomlab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: CoreML に変換
+        run: |
+          set -euo pipefail
+          pip install -q "rfdetr==1.13.2" "coremltools==9.0" "torch==2.15.0" torchvision pillow
+          python scripts/export_coreml.py ZoomLab/Models 2>&1 | tee export.log
+          ls ZoomLab/Models
+
+      - name: CoreML と PyTorch の一致を確かめる
+        run: |
+          set -euo pipefail
+          git lfs pull --include testdata/check.mp4
+          pip install -q opencv-python-headless
+          python scripts/check_coreml.py ZoomLab/Models testdata/check.mp4 2>&1 | tee check.log
+
+      - name: Xcode プロジェクトを作る
+        run: |
+          set -euo pipefail
+          brew install xcodegen
+          xcodebuild -version
+          xcodegen generate
+
+      - name: 署名なしでビルド（Secrets が無いとき）
+        if: env.ASC_KEY_ID == ''
+        run: |
+          set -euo pipefail
+          xcodebuild -project ZoomLab.xcodeproj -scheme ZoomLab -configuration Release \
+            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | tail -40
+
+      - name: 署名して TestFlight に上げる
+        if: env.ASC_KEY_ID != ''
+        run: |
+          set -euo pipefail
+          KEY="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+          echo "$ASC_KEY_P8_BASE64" | base64 --decode > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild -project ZoomLab.xcodeproj -scheme ZoomLab -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/ZoomLab.xcarchive "${AUTH[@]}" archive 2>&1 | tee build.log | tail -40
+          cat > build/ExportOptions.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+            <key>signingStyle</key><string>automatic</string>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath build/ZoomLab.xcarchive -exportOptionsPlist build/ExportOptions.plist \
+            -exportPath build/export "${AUTH[@]}" 2>&1 | tee upload.log | tail -40
+
+      - name: ログを残す
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zoomlab-logs
+          path: |
+            export.log
+            check.log
+            build.log
+            upload.log
+          if-no-files-found: ignore

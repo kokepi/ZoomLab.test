@@ -1,0 +1,3 @@
+ZoomLab bundles RF-DETR Nano models converted to CoreML at build time from the public
+COCO weights published by Roboflow (https://github.com/roboflow/rf-detr), licensed under
+the Apache License 2.0. The weights themselves are not stored in this repository.
