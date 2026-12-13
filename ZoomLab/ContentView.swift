@@ -1,0 +1,172 @@
+import CoreML
+import PhotosUI
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// 写真のライブラリから選んだ動画を、アプリの書類フォルダに写して受け取る。
+struct PickedMovie: Transferable {
+    let url: URL
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(contentType: .movie) { SentTransferredFile($0.url) } importing: { received in
+            let dst = FileManager.default.temporaryDirectory.appendingPathComponent(received.file.lastPathComponent)
+            try? FileManager.default.removeItem(at: dst)
+            try FileManager.default.copyItem(at: received.file, to: dst)
+            return PickedMovie(url: dst)
+        }
+    }
+}
+
+@MainActor
+final class LabModel: ObservableObject {
+    @Published var cfg = RunConfig()
+    @Published var movie: URL?
+    @Published var loading = false
+    @Published var running = false
+    @Published var progress = 0.0
+    @Published var stats = RunStats()
+    @Published var outputs: [URL] = []
+    @Published var log: [String] = []
+    private var runner: VideoRunner?
+
+    var docs: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0] }
+
+    func say(_ s: String) { log.insert(s, at: 0) }
+
+    func load(_ item: PhotosPickerItem?) {
+        guard let item else { return }
+        loading = true
+        Task {
+            defer { loading = false }
+            do {
+                movie = try await item.loadTransferable(type: PickedMovie.self)?.url
+                if let movie { say("読み込み: \(movie.lastPathComponent)") }
+            } catch { say("読み込み失敗: \(error.localizedDescription)") }
+        }
+    }
+
+    func start() {
+        guard let movie, !running else { return }
+        running = true; progress = 0; outputs = []
+        UIApplication.shared.isIdleTimerDisabled = true
+        let r = VideoRunner(); runner = r
+        let cfg = self.cfg, docs = self.docs
+        DispatchQueue.global(qos: .userInitiated).async {
+            do {
+                let (st, files) = try r.run(url: movie, cfg: cfg, outDir: docs) { st, p in
+                    DispatchQueue.main.async { self.stats = st; self.progress = p }
+                }
+                DispatchQueue.main.async {
+                    self.stats = st; self.outputs = files
+                    self.say(String(format: "完了: %d コマ / %.0f 秒 / %.1f fps / 熱 %@→%@", st.frames, st.elapsed, st.fps, st.thermalStart, st.thermalEnd))
+                    self.finish()
+                }
+            } catch {
+                DispatchQueue.main.async { self.say("失敗: \(error.localizedDescription)"); self.finish() }
+            }
+        }
+    }
+
+    func cancel() { runner?.cancel() }
+
+    private func finish() {
+        running = false
+        UIApplication.shared.isIdleTimerDisabled = false
+    }
+
+    /// モデルだけを空の入力で回し、1 回あたりの時間を測る（動画が無くても測れる）。
+    func benchmark() {
+        guard !running else { return }
+        running = true
+        let docs = self.docs
+        DispatchQueue.global(qos: .userInitiated).async {
+            var rows: [[String: Any]] = []
+            let units: [MLComputeUnits] = [.all, .cpuAndNeuralEngine, .cpuAndGPU, .cpuOnly]
+            for (name, size) in [("RFDETRNano384", 384), ("RFDETRNano384ANE", 384), ("RFDETRNano768", 768), ("RFDETRNano768ANE", 768)] {
+                for u in units {
+                    do {
+                        let t0 = Date()
+                        let d = try RFDetrDetector(name: name, size: size, units: u)
+                        let loadMs = Date().timeIntervalSince(t0) * 1000
+                        try d.predictOnly()  // 1 回目は準備が入るので数えない
+                        let n = 20
+                        let t = Date()
+                        for _ in 0..<n { try d.predictOnly() }
+                        let ms = Date().timeIntervalSince(t) * 1000 / Double(n)
+                        rows.append(["model": name, "units": unitsName(u), "load_ms": loadMs, "ms": ms])
+                        DispatchQueue.main.async { self.say(String(format: "%@ / %@: %.1f ms（読み込み %.0f ms）", name, unitsName(u), ms, loadMs)) }
+                    } catch {
+                        DispatchQueue.main.async { self.say("\(name) / \(unitsName(u)): \(error.localizedDescription)") }
+                    }
+                }
+            }
+            let url = docs.appendingPathComponent("benchmark-\(Int(Date().timeIntervalSince1970)).json")
+            let obj: [String: Any] = ["device": deviceModel(), "os": UIDevice.current.systemVersion,
+                                      "thermal": ProcessInfo.processInfo.thermalState.rawValue, "rows": rows]
+            try? JSONSerialization.data(withJSONObject: obj, options: [.prettyPrinted, .sortedKeys]).write(to: url)
+            DispatchQueue.main.async { self.outputs = [url]; self.running = false }
+        }
+    }
+}
+
+struct ContentView: View {
+    @StateObject private var m = LabModel()
+    @State private var pick: PhotosPickerItem?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("動画") {
+                    PhotosPicker("写真から動画を選ぶ", selection: $pick, matching: .videos)
+                    if m.loading { ProgressView("読み込み中") }
+                    if let u = m.movie { Text(u.lastPathComponent).font(.footnote) }
+                }
+                Section("設定") {
+                    Picker("検出", selection: $m.cfg.mode) {
+                        ForEach(RunConfig.Mode.allCases) { Text($0.rawValue).tag($0) }
+                    }
+                    Picker("計算する所", selection: $m.cfg.units) {
+                        Text("自動").tag(MLComputeUnits.all)
+                        Text("Neural Engine").tag(MLComputeUnits.cpuAndNeuralEngine)
+                        Text("GPU").tag(MLComputeUnits.cpuAndGPU)
+                        Text("CPU").tag(MLComputeUnits.cpuOnly)
+                    }
+                    Toggle("Neural Engine 向けのモデル", isOn: $m.cfg.neuralEngineModels)
+                    Picker("長さ", selection: $m.cfg.maxSeconds) {
+                        Text("先頭 10 秒").tag(10.0)
+                        Text("先頭 60 秒").tag(60.0)
+                        Text("最後まで").tag(0.0)
+                    }
+                }
+                Section {
+                    if m.running {
+                        ProgressView(value: m.progress)
+                        Button("止める", role: .destructive) { m.cancel() }
+                    } else {
+                        Button("検出をはじめる") { m.start() }.disabled(m.movie == nil)
+                        Button("モデルの速さだけ測る") { m.benchmark() }
+                    }
+                }
+                Section("数字") {
+                    LabeledContent("コマ", value: "\(m.stats.frames)")
+                    LabeledContent("速さ", value: String(format: "%.1f コマ/秒", m.stats.fps))
+                    LabeledContent("全画面 1 回", value: String(format: "%.1f ms", m.stats.fullCalls > 0 ? m.stats.fullMs / Double(m.stats.fullCalls) : 0))
+                    LabeledContent("タイル 1 枚", value: String(format: "%.1f ms", m.stats.tileCalls > 0 ? m.stats.tileMs / Double(m.stats.tileCalls) : 0))
+                    LabeledContent("読み出し 1 コマ", value: String(format: "%.1f ms", m.stats.frames > 0 ? m.stats.decodeMs / Double(m.stats.frames) : 0))
+                    LabeledContent("熱", value: "\(m.stats.thermalStart) → \(m.stats.thermalEnd)")
+                }
+                if !m.outputs.isEmpty {
+                    Section("結果のファイル（ファイル App の ZoomLab にもあります）") {
+                        ForEach(m.outputs, id: \.self) { u in
+                            ShareLink(item: u) { Label(u.lastPathComponent, systemImage: "square.and.arrow.up") }
+                        }
+                    }
+                }
+                Section("記録") {
+                    ForEach(Array(m.log.enumerated()), id: \.offset) { Text($0.element).font(.caption) }
+                }
+            }
+            .navigationTitle("ZoomLab")
+            .onChange(of: pick) { _, new in m.load(new) }
+        }
+    }
+}
