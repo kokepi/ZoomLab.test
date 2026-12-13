@@ -30,7 +30,7 @@ struct RunStats: Codable {
     var fps: Double { elapsed > 0 ? Double(frames) / elapsed : 0 }
 }
 
-/// 本番の奥の帯（src/footflow/vcam/job.py の regions）: 4K で y 600〜1240 を 1280×640 のタイル 3 枚、
+/// サーバー側と同じ奥の帯: 4K で y 600〜1240 を 1280×640 のタイル 3 枚、
 /// 手前は全体を 1 枚（中心 y が帯の下端より下の検出だけ使う）。原本の幅で縮める。
 enum Regions {
     static let bandY0 = 600.0, bandH = 640.0, tileW = 1280.0, srcW = 3840.0
@@ -53,8 +53,8 @@ private func thermalName(_ s: ProcessInfo.ThermalState) -> String {
     }
 }
 
-/// 動画を頭から読み、設定どおりに検出して raw_detections/v1 の JSONL を書く（サーバーの coco-detect と同じ形。
-/// 全画面は footflow run の FOOTFLOW_DETECT_RAW_JOURNAL に、タイルは vcam の細かい検出にそのまま渡せる）。
+/// 動画を頭から読み、設定どおりに検出して raw_detections/v1 の JSONL を書く（docs/raw-detections-v1.md。
+/// 全画面はサーバー側の解析に、タイルはズームの細かい検出にそのまま渡せる）。
 final class VideoRunner {
     private(set) var cancelled = false
     func cancel() { cancelled = true }

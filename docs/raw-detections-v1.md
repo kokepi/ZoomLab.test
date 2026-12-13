@@ -1,9 +1,7 @@
 # 検出結果の形式 `raw_detections/v1`
 
-ZoomLab が書き出す JSONL の形式。kickreel のサーバー（検出ランナー coco-detect と、それを読む
-`RawJournalDetectionBackend`）と同じ形にしてあり、このリポジトリと kickreel をつなぐのはこの形式だけ。
-kickreel 側の正本は `drafts/agpl-detector-split-design.md`「出力 JSONL スキーマ」と
-`src/footflow/pipeline/journal_replay.py`。**形式を変えるときは両方のリポジトリを同時に直す。**
+ZoomLab が書き出す JSONL の形式。サーバー側の解析（検出を別に走らせ、その結果を読んで追跡・ズームを作る）が読む形と同じにしてあり、
+このリポジトリとサーバー側をつなぐのはこの形式だけ。**形式を変えるときはサーバー側も同時に直す。**
 
 ## 形
 

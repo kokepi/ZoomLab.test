@@ -1,11 +1,10 @@
 # ZoomLab.test
 
 iPhone の端末内でダイナミックズームを作れるかを試す実験アプリ **ZoomLab**。
-計画と計測の結果は kokepi/kickreel の `drafts/ondevice-zoom-experiment.md`（§7）。
 
 写真のライブラリから試合の動画を選ぶと、端末の中で RF-DETR Nano（CoreML）を回し、
-kickreel のサーバーと同じ形式の検出結果（[`raw_detections/v1`](docs/raw-detections-v1.md)）と、
-速さ・熱・電池の数字を書き出す。kickreel とはこの形式だけでつながっている（submodule などの依存はない）。
+サーバー側の解析と同じ形式の検出結果（[`raw_detections/v1`](docs/raw-detections-v1.md)）と、
+速さ・熱・電池の数字を書き出す。サーバー側とはこの形式だけでつながっている（コードの依存はない）。
 
 ## 置き場
 

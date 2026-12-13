@@ -1,4 +1,4 @@
-# 端末内ズームの実験アプリ ZoomLab をビルドする。計画は kokepi/kickreel の drafts/ondevice-zoom-experiment.md 段階3。
+# 端末内ズームの実験アプリ ZoomLab をビルドする。
 #
 # - RF-DETR Nano の CoreML はここで毎回作る（重みは repo.roboflow.com。大きいのでリポジトリに入れない）
 # - 変換した CoreML と PyTorch が同じ物を見つけるかを macOS で確かめる（Linux では CoreML を動かせない）
