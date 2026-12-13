@@ -1,4 +1,4 @@
-# kickreel.app.ios
+# ZoomLab.test
 
 iPhone の端末内でダイナミックズームを作れるかを試す実験アプリ **ZoomLab**。
 計画と計測の結果は kokepi/kickreel の `drafts/ondevice-zoom-experiment.md`（§7）。
