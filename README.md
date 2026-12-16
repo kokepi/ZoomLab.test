@@ -22,7 +22,7 @@ CoreML（4 つで約 220 MB）はリポジトリに入れず、ビルドのた�
 
 1. Apple Developer Program に登録する
 2. App Store Connect でアプリの枠を作る（バンドル ID `app.kickreel.zoomlab`）
-3. App Store Connect の API キー（App Manager 以上）を作る
+3. App Store Connect の API キー（Admin。App Manager だと配布用の署名で「Cloud signing permission error」になる）を作る
 4. このリポジトリの Secrets に `APPLE_TEAM_ID`・`ASC_KEY_ID`・`ASC_ISSUER_ID`・`ASC_KEY_P8_BASE64`（.p8 を base64 にしたもの）を入れる
 
 Secrets が無い間は、署名なしでビルドが通るかだけを確かめる。
