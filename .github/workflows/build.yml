@@ -70,8 +70,11 @@ jobs:
           KEY="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
           echo "$ASC_KEY_P8_BASE64" | base64 --decode > "$KEY"
           AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          # アーカイブは署名せずに作り、署名は書き出し（App Store 用の配布署名）でだけ行う。
+          # アーカイブで署名すると開発用のプロファイルが要り、それには登録済みの iPhone（UDID）が要るため
           xcodebuild -project ZoomLab.xcodeproj -scheme ZoomLab -configuration Release \
-            -destination 'generic/platform=iOS' -archivePath build/ZoomLab.xcarchive "${AUTH[@]}" archive 2>&1 | tee build.log | tail -40
+            -destination 'generic/platform=iOS' -archivePath build/ZoomLab.xcarchive \
+            CODE_SIGNING_ALLOWED=NO archive 2>&1 | tee build.log | tail -40
           cat > build/ExportOptions.plist <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
