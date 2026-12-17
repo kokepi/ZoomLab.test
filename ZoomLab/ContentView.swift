@@ -27,6 +27,7 @@ final class LabModel: ObservableObject {
     @Published var outputs: [URL] = []
     @Published var log: [String] = []
     private var runner: VideoRunner?
+    private var bg: BackgroundRun?
 
     var docs: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0] }
 
@@ -50,18 +51,24 @@ final class LabModel: ObservableObject {
         UIApplication.shared.isIdleTimerDisabled = true
         let r = VideoRunner(); runner = r
         let cfg = self.cfg, docs = self.docs
+        let b = BackgroundRun(); bg = b
+        if let note = b.begin(units: cfg.units, onExpire: { [weak self] in
+            self?.say("システムが裏での実行を止めました（ここまでの結果は残っています）")
+            r.cancel()
+        }) { say(note) }
         DispatchQueue.global(qos: .userInitiated).async {
             do {
                 let (st, files) = try r.run(url: movie, cfg: cfg, outDir: docs) { st, p in
-                    DispatchQueue.main.async { self.stats = st; self.progress = p }
+                    DispatchQueue.main.async { self.stats = st; self.progress = p; b.update(p, frames: st.frames) }
                 }
                 DispatchQueue.main.async {
                     self.stats = st; self.outputs = files
                     self.say(String(format: "完了: %d コマ / %.0f 秒 / %.1f fps / 熱 %@→%@", st.frames, st.elapsed, st.fps, st.thermalStart, st.thermalEnd))
+                    b.end(success: true)
                     self.finish()
                 }
             } catch {
-                DispatchQueue.main.async { self.say("失敗: \(error.localizedDescription)"); self.finish() }
+                DispatchQueue.main.async { self.say("失敗: \(error.localizedDescription)"); b.end(success: false); self.finish() }
             }
         }
     }
