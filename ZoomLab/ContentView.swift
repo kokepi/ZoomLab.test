@@ -30,10 +30,24 @@ final class LabModel: ObservableObject {
     @Published var log: [String] = []
     private var runner: VideoRunner?
     private var bg: BackgroundRun?
+    private var scoped: URL?
 
     var docs: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0] }
 
     func say(_ s: String) { log.insert(s, at: 0) }
+
+    /// 「ファイル」から選んだ動画は、写さずにその場所のまま読む（端末に落としてあればすぐ使える）
+    func useFile(_ result: Result<URL, Error>) {
+        switch result {
+        case .success(let url):
+            scoped?.stopAccessingSecurityScopedResource(); scoped = nil
+            if url.startAccessingSecurityScopedResource() { scoped = url }
+            movie = url
+            say("ファイル: \(url.lastPathComponent)")
+        case .failure(let error):
+            say("ファイルを開けません: \(error.localizedDescription)")
+        }
+    }
 
     func load(_ item: PhotosPickerItem?) {
         guard let item else { return }
@@ -120,6 +134,7 @@ final class LabModel: ObservableObject {
 struct ContentView: View {
     @StateObject private var m = LabModel()
     @State private var pick: PhotosPickerItem?
+    @State private var importing = false
 
     var body: some View {
         NavigationStack {
@@ -127,6 +142,7 @@ struct ContentView: View {
                 Section("動画") {
                     // .current: 元の形式（HEVC・HDR）のまま受け取る。既定の .automatic だと H.264 などへ変換し直すので非常に遅い
                     PhotosPicker("写真から動画を選ぶ", selection: $pick, matching: .videos, preferredItemEncoding: .current)
+                    Button("ファイルから動画を選ぶ") { importing = true }
                     if m.loading { ProgressView("読み込み中") }
                     if let u = m.movie { Text(u.lastPathComponent).font(.footnote) }
                 }
@@ -177,6 +193,7 @@ struct ContentView: View {
             }
             .navigationTitle("ZoomLab")
             .onChange(of: pick) { _, new in m.load(new) }
+            .fileImporter(isPresented: $importing, allowedContentTypes: [.movie]) { m.useFile($0) }
         }
     }
 }
