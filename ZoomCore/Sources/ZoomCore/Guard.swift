@@ -55,7 +55,7 @@ enum Guard {
 
     static func apply(cx: [Double], cy: [Double], w: [Double], tracks tr: TrackFrames,
                       ballObs: [(Double, Double)?], fine: [FineDet], scale: ScaleTable,
-                      goals: [Goal] = [], pitch: [(Double, Double)]? = nil)
+                      goals: [Goal] = [], pitch: [(Double, Double)]? = nil, holdOnExit: Bool = false)
         -> (cx: [Double], cy: [Double], w: [Double]) {
         let n = cx.count
         let farLine = scale.farLine()
@@ -315,6 +315,22 @@ enum Guard {
             let H = W[i] * 9 / 16
             CX[i] = min(max(CX[i], R - W[i] / 2 + (W[i] - (R - L)) * 0.03), L + W[i] / 2 - (W[i] - (R - L)) * 0.03)
             CY[i] = min(max(CY[i], B - H / 2), T + H / 2)
+        }
+        // （サーバーには無い）ボールが画面の手前・左右の端から出て見えなくなったら、また見えるまで画角を止める。
+        // 端 = 端からボールの位置での体の高さ 1 人分以内（1080 座標）
+        if holdOnExit {
+            var i = 1
+            while i < n {
+                if known[i] || !known[i - 1] { i += 1; continue }
+                let a = i
+                var b = a
+                while b < n && !known[b] { b += 1 }
+                let x = bx[a - 1], y = by[a - 1], m = scale.bodyH(y)
+                if x < m || x > 1920 - m || y > 1080 - m {
+                    for f in a..<b { W[f] = W[a - 1]; CX[f] = CX[a - 1]; CY[f] = CY[a - 1] }
+                }
+                i = b
+            }
         }
         W = NP.smooth(W, sigmaS: smoothS, fps: fps).map { NP.clip($0, wMin, 3840) }
         let sx = NP.smooth(CX, sigmaS: smoothS, fps: fps), sy = NP.smooth(CY, sigmaS: smoothS, fps: fps)
