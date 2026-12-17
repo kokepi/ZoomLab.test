@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>試合の絵</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #0B3D2E; position: relative">
+<svg viewBox="0 0 1600 900" role="img" aria-label="ピッチの角から撮った試合" style="display: block; width: 100%; height: 100%">
+<g transform="{{ tf }}">
+<rect x="0" y="0" width="1600" height="900" fill="#0B3D2E"></rect>
+<rect x="0" y="0" width="1600" height="{{ horizon }}" fill="#F3F0E8"></rect>
+<path d="{{ hedge }}" fill="#072318"></path>
+<path d="{{ grass }}" fill="#1A6B4F"></path>
+<path d="{{ stripes }}" fill="#0B3D2E" fill-opacity=".22"></path>
+<path d="{{ lines }}" fill="none" stroke="#F2F1EA" stroke-width="3.5" stroke-linejoin="round"></path>
+<path d="{{ goals }}" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"></path>
+<path d="{{ shadows }}" fill="#072318" fill-opacity=".45"></path>
+<path d="{{ legs }}" fill="#101215"></path>
+<path d="{{ shirtsA }}" fill="#F2F1EA"></path>
+<path d="{{ shirtsB }}" fill="#101215"></path>
+<path d="{{ heads }}" fill="#C9A184"></path>
+<path d="{{ ball }}" fill="#FFFFFF" stroke="#101215" stroke-width="1.5"></path>
+<path d="{{ dim }}" fill="#101215" fill-opacity=".5" fill-rule="evenodd"></path>
+<path d="{{ frame }}" fill="none" stroke="#FFFFFF" stroke-width="9"></path>
+<path d="{{ quad }}" fill="#FF3B30" fill-opacity=".16" stroke="#FF3B30" stroke-width="6" stroke-linejoin="round"></path>
+<path d="{{ dots }}" fill="#FF3B30" stroke="#FFFFFF" stroke-width="{{ dotStroke }}"></path>
+</g>
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["full","window","zoom","mag"],"default":"window"},"play":{"editor":"boolean","default":false},"t":{"editor":"range","min":0,"max":14,"step":0.5,"default":4},"points":{"editor":null},"$preview":{"width":640,"height":360}}'>
+const L = 46, W = 32, CAM = [-5, -5.5, 6.2], YAW = 0.75, PITCH = 0.29, F = 820;
+const BALL = [[0,9,15],[2,17,9],[4,25,18],[6,33,12],[8,41,17],[9,45,16],[11,36,23],[13,19,20],[14,9,15]];
+const A = [[2,16],[11,8],[12,23],[21,14],[25,26],[31,7],[33,19]];
+const B = [[44,16],[36,9],[35,25],[28,16],[22,6],[20,21],[14,15]];
+function pr(X, Y, Z) {
+  const ca = Math.cos(YAW), sa = Math.sin(YAW), cp = Math.cos(PITCH), sp = Math.sin(PITCH);
+  const x = X - CAM[0], y = Y - CAM[1], z = Z - CAM[2];
+  const d = x * cp * ca + y * cp * sa - z * sp;
+  const r = x * sa - y * ca, u = x * sp * ca + y * sp * sa + z * cp;
+  return [800 + F * r / d, 450 - F * u / d, d];
+}
+const n = (v) => v.toFixed(1);
+const poly = (ps, close) => 'M' + ps.map((p) => n(p[0]) + ' ' + n(p[1])).join('L') + (close ? 'Z' : '');
+const ell = (x, y, a, b) => `M${n(x - a)} ${n(y)}a${n(a)} ${n(b)} 0 1 0 ${n(a * 2)} 0a${n(a)} ${n(b)} 0 1 0 ${n(-a * 2)} 0Z`;
+function ballAt(t) {
+  t = ((t % 14) + 14) % 14;
+  let i = 0; while (i < BALL.length - 2 && BALL[i + 1][0] <= t) i++;
+  const a = BALL[i], b = BALL[i + 1]; let k = (t - a[0]) / (b[0] - a[0]); k = k * (2 - k) * 0.5 + k * 0.5;
+  return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+}
+function still() {
+  const g = (x, y) => pr(x, y, 0);
+  let stripes = '', lines = poly([g(0,0), g(L,0), g(L,W), g(0,W)], true) + poly([g(L/2,0), g(L/2,W)]);
+  for (let i = 0; i < 8; i += 2) { const a = L / 8 * i, b = a + L / 8; stripes += poly([g(a,0), g(b,0), g(b,W), g(a,W)], true); }
+  const c = []; for (let i = 0; i <= 40; i++) c.push(g(L/2 + 5 * Math.cos(i * Math.PI / 20), W/2 + 5 * Math.sin(i * Math.PI / 20)));
+  lines += poly(c) + poly([g(0,8), g(7,8), g(7,24), g(0,24)]) + poly([g(L,8), g(L-7,8), g(L-7,24), g(L,24)]);
+  let goals = '';
+  [0, L].forEach((x) => { const s = x ? 1.6 : -1.6;
+    goals += poly([pr(x,13,0), pr(x,13,2.1), pr(x,19,2.1), pr(x,19,0)]) + poly([pr(x,13,2.1), pr(x+s,13,0), pr(x+s,19,0), pr(x,19,2.1)]); });
+  const horizon = 450 - F * Math.tan(PITCH);
+  const top = []; for (let i = 0; i <= 32; i++) top.push([i * 50, horizon - 26 - 14 * Math.sin(i * 1.7) - 9 * Math.sin(i * 0.6)]);
+  return { horizon: n(horizon), hedge: poly(top.concat([[1600, horizon + 14], [0, horizon + 14]]), true), grass: poly([g(0,0), g(L,0), g(L,W), g(0,W)], true), stripes, lines, goals };
+}
+const STILL = still();
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { now: 0 }; }
+  componentDidMount() {
+    this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let last = 0;
+    const loop = (ms) => {
+      this.raf = requestAnimationFrame(loop);
+      if (!this.props.play || this.mq.matches || ms - last < 32) return;
+      last = ms; this.setState({ now: performance.now() / 1000 });
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+  renderVals() {
+    const mode = this.props.mode ?? 'window';
+    const t = this.props.play && this.state.now ? this.state.now : Number(this.props.t ?? 4);
+    const b = ballAt(t);
+    const o = { shadows: '', legs: '', shirtsA: '', shirtsB: '', heads: '' };
+    const put = (base, i, key) => {
+      const keeper = i === 0, pull = keeper ? 0.05 : 0.3;
+      const x = base[0] + (b[0] - base[0]) * pull + Math.sin(t * 0.9 + i * 2) * (keeper ? 0.3 : 1);
+      const y = base[1] + (b[1] - base[1]) * pull * 0.8 + Math.cos(t * 0.8 + i) * (keeper ? 0.6 : 1);
+      const p = pr(x, y, 0), h = F * 2.1 / p[2], s = Math.sin(t * 6 + i) * h * 0.1, X = p[0], Y = p[1];
+      o.shadows += ell(X + h * 0.12, Y, h * 0.3, h * 0.07);
+      o.legs += poly([[X - h*.11, Y - h*.5], [X + h*.11, Y - h*.5], [X + h*.1 + s, Y], [X + h*.02 + s, Y], [X, Y - h*.36], [X - h*.02 - s, Y], [X - h*.1 - s, Y]], true);
+      o[key] += poly([[X - h*.1, Y - h*.84], [X + h*.1, Y - h*.84], [X + h*.21, Y - h*.56], [X + h*.14, Y - h*.53], [X + h*.12, Y - h*.42], [X - h*.12, Y - h*.42], [X - h*.14, Y - h*.53], [X - h*.21, Y - h*.56]], true);
+      o.heads += ell(X, Y - h * 0.92, h * 0.075, h * 0.085);
+    };
+    A.forEach((q, i) => put(q, i, 'shirtsA')); B.forEach((q, i) => put(q, i, 'shirtsB'));
+    const bp = pr(b[0], b[1], 0.2), br = Math.max(5, F * 0.24 / bp[2]);
+    let cx = 0, cy = 0; [-0.5, 0, 0.5].forEach((k) => { const q = ballAt(t + k), p = pr(q[0], q[1], 0.8); cx += p[0] / 3; cy += p[1] / 3; });
+    const w = Math.min(760, Math.max(400, 15500 / bp[2])), h = w * 9 / 16;
+    const x0 = Math.min(1600 - w, Math.max(0, cx - w / 2)), y0 = Math.min(900 - h, Math.max(0, cy - h * 0.55));
+    let tf = 'translate(0 0)', dim = '', frame = '';
+    if (mode === 'zoom') tf = `scale(${(1600 / w).toFixed(4)}) translate(${n(-x0)} ${n(-y0)})`;
+    const pts = this.props.points || [], z = mode === 'mag' ? 4 : 1;
+    if (mode === 'mag' && pts.length) { const q = pts[pts.length - 1]; tf = `translate(800 450) scale(4) translate(${n(-q.x)} ${n(-q.y)})`; }
+    if (mode === 'window') { frame = `M${n(x0)} ${n(y0)}h${n(w)}v${n(h)}h${n(-w)}Z`; dim = 'M0 0H1600V900H0Z' + frame; }
+    const corners = pts.slice(2), mx = corners.reduce((a, q) => a + q.x / 4, 0), my = corners.reduce((a, q) => a + q.y / 4, 0);
+    const ring = corners.slice().sort((a, c) => Math.atan2(a.y - my, a.x - mx) - Math.atan2(c.y - my, c.x - mx));
+    return { ...STILL, ...o, tf, dim, frame, ball: ell(bp[0], bp[1], br, br),
+      dots: pts.map((q) => ell(q.x, q.y, (z > 1 ? 44 : 19) / z, (z > 1 ? 44 : 19) / z)).join(''), dotStroke: (z > 1 ? 14 : 6) / z,
+      quad: corners.length === 4 ? poly(ring.map((q) => [q.x, q.y]), true) : '' };
+  }
+}
+</script>
+</body>
+</html>

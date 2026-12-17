@@ -1,0 +1,131 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-17T14:56:35Z"
+ },
+ "title": "ZoomLab 最小体験のモックアップ",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "はじめから触る",
+   "is_interactive": true
+  },
+  "Pick.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "1 動画を選ぶ",
+   "is_interactive": true
+  },
+  "Make.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "2 作る",
+   "is_interactive": true
+  },
+  "Pitch.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "3 ゴールとピッチを選ぶ",
+   "is_interactive": true
+  },
+  "Wait.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "4 閉じて待つ",
+   "is_interactive": true
+  },
+  "Watch.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "5 見る・渡す",
+   "is_interactive": true
+  },
+  "Height.dc.html": {
+   "x": 0,
+   "y": 1224,
+   "w": 390,
+   "h": 844,
+   "title": "撮る前：高さの説明を開いた",
+   "is_interactive": true
+  },
+  "Trial.dc.html": {
+   "x": 470,
+   "y": 1224,
+   "w": 390,
+   "h": 844,
+   "title": "撮る前：試し撮りを確かめた",
+   "is_interactive": true
+  },
+  "LowRes.dc.html": {
+   "x": 940,
+   "y": 1224,
+   "w": 390,
+   "h": 844,
+   "title": "作る前：4K ではなかった",
+   "is_interactive": true
+  },
+  "Ready.dc.html": {
+   "x": 1410,
+   "y": 1224,
+   "w": 390,
+   "h": 844,
+   "title": "できあがりの通知",
+   "is_interactive": true
+  },
+  "Scene.dc.html": {
+   "x": 2900,
+   "y": 0,
+   "w": 640,
+   "h": 360,
+   "title": "部品：試合の絵"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Pick.dc.html",
+  "Make.dc.html",
+  "Pitch.dc.html",
+  "Wait.dc.html",
+  "Watch.dc.html",
+  "Height.dc.html",
+  "Trial.dc.html",
+  "LowRes.dc.html",
+  "Ready.dc.html",
+  "Scene.dc.html"
+ ],
+ "notes": {
+  "flow": {
+   "x": 0,
+   "y": -260,
+   "text": "撮る前の確認から、見るまで",
+   "kind": "title1",
+   "maxW": 2740
+  },
+  "more": {
+   "x": 0,
+   "y": 964,
+   "text": "途中で出る画面",
+   "kind": "title1",
+   "maxW": 2270
+  }
+ },
+ "designSystems": []
+}
