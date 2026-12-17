@@ -37,8 +37,6 @@ final class LabModel: ObservableObject {
     @Published var exportProgress = 0.0
     @Published var exportSeconds: Double = 60   // 0 なら最後まで
     private var exporter: ZoomExporter?
-    @Published var geometry = PitchGeometry.saved()
-    @Published var buildingPath = false
 
     var docs: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0] }
 
@@ -99,35 +97,6 @@ final class LabModel: ObservableObject {
 
     func cancelExport() { exporter?.cancel() }
 
-    /// 前に書き出した検出の結果（-full384.jsonl）から、いまのゴールとピッチで軌道を作り直す（検出し直さない）
-    func pathFromDetections(_ result: Result<URL, Error>) {
-        guard let url = try? result.get(), !buildingPath else { return }
-        buildingPath = true
-        let geo = geometry, docs = docs
-        say("軌道を作り直し中: \(url.lastPathComponent)（\(geo.summary)）")
-        DispatchQueue.global(qos: .userInitiated).async {
-            let ok = url.startAccessingSecurityScopedResource()
-            defer { if ok { url.stopAccessingSecurityScopedResource() } }
-            let t0 = Date()
-            do {
-                let z = try OnDevicePath.fromFiles(full: url)
-                let p = try z.build(geo)
-                let name = url.lastPathComponent.replacingOccurrences(of: "-full384.jsonl", with: "")
-                    + (geo.isEmpty ? "" : "-geo") + "-path.json"
-                let out = docs.appendingPathComponent(name)
-                try p.save(out)
-                let secs = Date().timeIntervalSince(t0)
-                DispatchQueue.main.async {
-                    self.zoomPath = p; self.zoomPathName = name; self.outputs = [out]
-                    self.say(String(format: "軌道: %d コマ / %.1f 秒", p.count, secs))
-                    self.buildingPath = false
-                }
-            } catch {
-                DispatchQueue.main.async { self.say("軌道を作れません: \(error)"); self.buildingPath = false }
-            }
-        }
-    }
-
     func load(_ item: PhotosPickerItem?) {
         guard let item else { return }
         loading = true
@@ -145,7 +114,6 @@ final class LabModel: ObservableObject {
         running = true; progress = 0; outputs = []
         UIApplication.shared.isIdleTimerDisabled = true
         let r = VideoRunner(); runner = r
-        cfg.geometry = geometry
         let cfg = self.cfg, docs = self.docs
         let b = BackgroundRun(); bg = b
         if let note = b.begin(units: cfg.units, onExpire: { [weak self] in
@@ -219,20 +187,8 @@ final class LabModel: ObservableObject {
 struct ContentView: View {
     @StateObject private var m = LabModel()
     @State private var pick: PhotosPickerItem?
-    enum Importing {
-        case movie, path, detections
-        var types: [UTType] {
-            switch self {
-            case .movie: return [.movie]
-            case .path: return [.json]
-            case .detections: return [UTType(filenameExtension: "jsonl") ?? .data, .data, .plainText]
-            }
-        }
-    }
-    @State private var importKind = Importing.movie
-    @State private var showImporter = false
-    private func open(_ k: Importing) { importKind = k; showImporter = true }
-    @State private var editingGeometry = false
+    @State private var importing = false
+    @State private var importingPath = false
 
     var body: some View {
         NavigationStack {
@@ -240,7 +196,7 @@ struct ContentView: View {
                 Section("動画") {
                     // .current: 元の形式（HEVC・HDR）のまま受け取る。既定の .automatic だと H.264 などへ変換し直すので非常に遅い
                     PhotosPicker("写真から動画を選ぶ", selection: $pick, matching: .videos, preferredItemEncoding: .current)
-                    Button("ファイルから動画を選ぶ") { open(.movie) }
+                    Button("ファイルから動画を選ぶ") { importing = true }
                     if m.loading { ProgressView("読み込み中") }
                     if let u = m.movie { Text(u.lastPathComponent).font(.footnote) }
                 }
@@ -271,19 +227,8 @@ struct ContentView: View {
                         Button("モデルの速さだけ測る") { m.benchmark() }
                     }
                 }
-                Section {
-                    Button("ゴールとピッチを指定する") { editingGeometry = true }.disabled(m.movie == nil)
-                    Text(m.geometry.isEmpty ? "未指定（指定するとゴール前・ピッチ端への寄りがサーバー版と同じになる）" : m.geometry.summary)
-                        .font(.footnote).foregroundStyle(.secondary)
-                    if m.buildingPath { ProgressView("軌道を作り直し中") } else {
-                        Button("検出の結果（-full384.jsonl）から軌道を作り直す") { open(.detections) }
-                            .disabled(m.running)
-                    }
-                } header: { Text("ゴールとピッチ") } footer: {
-                    Text("検出の前に指定しておくと、検出の後の軌道に使われます。前の検出の結果からも作り直せます（同じ名前の -tiles768.jsonl も読みます）。")
-                }
                 Section("ズームの書き出し") {
-                    Button("軌道ファイル（.json）を選ぶ") { open(.path) }
+                    Button("軌道ファイル（.json）を選ぶ") { importingPath = true }
                     if m.zoomPath != nil { Text(m.zoomPathName).font(.footnote) }
                     Picker("長さ", selection: $m.exportSeconds) {
                         Text("先頭 60 秒").tag(60.0)
@@ -318,16 +263,8 @@ struct ContentView: View {
             }
             .navigationTitle("ZoomLab")
             .onChange(of: pick) { _, new in m.load(new) }
-            .fileImporter(isPresented: $showImporter, allowedContentTypes: importKind.types) { r in
-                switch importKind {
-                case .movie: m.useFile(r)
-                case .path: m.usePath(r)
-                case .detections: m.pathFromDetections(r)
-                }
-            }
-            .sheet(isPresented: $editingGeometry) {
-                if let movie = m.movie { GeometryEditor(movie: movie, geometry: $m.geometry) }
-            }
+            .fileImporter(isPresented: $importing, allowedContentTypes: [.movie]) { m.useFile($0) }
+            .background(EmptyView().fileImporter(isPresented: $importingPath, allowedContentTypes: [.json]) { m.usePath($0) })
         }
     }
 }
