@@ -10,7 +10,9 @@ iPhone の端末内でダイナミックズームを作れるかを試す実験�
 
 | 物 | 置き場 |
 | --- | --- |
+| 現行の仕様（検出 → 追跡 → 軌道 → 書き出し、UI を除く） | [`docs/on-device-zoom-spec.md`](docs/on-device-zoom-spec.md) |
 | アプリのコード（SwiftUI） | `ZoomLab/` |
+| 追跡とズームの軌道（サーバーの移植、Swift パッケージ） | `ZoomCore/` |
 | Xcode のプロジェクトの設定（XcodeGen。`.xcodeproj` は CI が作る） | `project.yml` |
 | CoreML への変換 / PyTorch との一致の確認 | `scripts/export_coreml.py` / `scripts/check_coreml.py` |
 | 一致の確認に使う動画（Git LFS） | `testdata/check.mp4` |
