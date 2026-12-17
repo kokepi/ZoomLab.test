@@ -19,6 +19,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # 追跡と軌道の移植がサーバー（Python）と同じ結果を出すか。macOS は要らないので Linux で回す
+  zoomcore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: swift test
+        run: |
+          swift --version
+          swift test --package-path ZoomCore 2>&1 | tail -30
+
   build:
     runs-on: macos-26
     timeout-minutes: 60

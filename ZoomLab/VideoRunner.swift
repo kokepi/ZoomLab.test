@@ -16,6 +16,7 @@ struct RunConfig {
     var neuralEngineModels = true   // export_coreml.py の …ANE を使う
     var maxSeconds: Double = 60     // 0 なら最後まで
     var tileStep = 10               // 本番の細かい検出と同じ 10 コマおき
+    var buildPath = true            // 検出の後にズームの軌道（-path.json）も作る
 }
 
 /// 1 回の実行の数字。
@@ -23,6 +24,8 @@ struct RunStats: Codable {
     var frames = 0
     var fullCalls = 0, tileCalls = 0
     var fullMs = 0.0, tileMs = 0.0, decodeMs = 0.0
+    /// 軌道づくり（追跡 + vcam）にかかった時間。検出の後にまとめて計算する分だけ（追跡はコマごとで fullMs の外）
+    var trackMs = 0.0, pathMs = 0.0
     var elapsed = 0.0
     var thermalStart = "", thermalEnd = ""
     var batteryStart: Float = -1, batteryEnd: Float = -1
@@ -121,6 +124,9 @@ final class VideoRunner {
         }
         guard reader.startReading() else { throw reader.error ?? NSError(domain: "ZoomLab", code: 11) }
         let tiles = Regions.tiles(width: W), nearY = Regions.nearYMin(width: W)
+        // 全画面の検出があれば、検出しながら追跡し、最後にズームの軌道を作る
+        let zoom = useFull && cfg.buildPath ? OnDevicePath(width: W, fps: fps) : nil
+        let pathURL = outDir.appendingPathComponent("\(stem)-path.json")
         var i = 0
         do {
         while !cancelled {
@@ -135,6 +141,11 @@ final class VideoRunner {
                                             labels: [RFDetrDetector.person, RFDetrDetector.ball], conf: 0.25)
                     st.fullMs += Date().timeIntervalSince(t) * 1000; st.fullCalls += 1
                     try fullOut.write(["frame_index": i, "timestamp": ts, "detections": d.map(json)])
+                    if let zoom {
+                        let tt = Date()
+                        zoom.addFull(d)
+                        st.trackMs += Date().timeIntervalSince(tt) * 1000
+                    }
                 }
                 if let tile, let tileOut, i % cfg.tileStep == 0 {
                     var ds: [Det] = []
@@ -146,6 +157,7 @@ final class VideoRunner {
                     ds += near.filter { ($0.y0 + $0.y1) / 2 > nearY }
                     st.tileMs += Date().timeIntervalSince(t) * 1000; st.tileCalls += 4
                     try tileOut.write(["frame_index": i, "timestamp": ts, "detections": ds.map(json)])
+                    zoom?.addTiles(frame: i, ds)
                 }
             }
             i += 1
@@ -165,9 +177,21 @@ final class VideoRunner {
         try fullOut?.close(); try tileOut?.close()
         st.finished = !cancelled && i >= total - 1
         if let e = reader.error { st.error = e.localizedDescription }
+        // 途中で止めたときも、そこまでの分で軌道を作る（書き出しも、そこまでの長さで試せる）
+        var madePath = false
+        if let zoom, zoom.frames > 0 {
+            let tp = Date()
+            do {
+                try zoom.build().save(pathURL)
+                madePath = true
+            } catch {
+                st.error = "軌道: \(error)"   // 検出の結果は残す
+            }
+            st.pathMs = Date().timeIntervalSince(tp) * 1000
+        }
         try writeStats()
         progress(st, 1)
-        return (st, [fullOut != nil ? fullURL : nil, tileOut != nil ? tileURL : nil, statsURL].compactMap { $0 })
+        return (st, [fullOut != nil ? fullURL : nil, tileOut != nil ? tileURL : nil, madePath ? pathURL : nil, statsURL].compactMap { $0 })
     }
 
     private func json(_ d: Det) -> [String: Any] {

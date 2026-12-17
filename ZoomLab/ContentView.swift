@@ -127,6 +127,11 @@ final class LabModel: ObservableObject {
                 }
                 DispatchQueue.main.async {
                     self.stats = st; self.outputs = files
+                    if let pu = files.first(where: { $0.lastPathComponent.hasSuffix("-path.json") }),
+                       let p = try? ZoomPath.load(pu) {
+                        self.zoomPath = p; self.zoomPathName = pu.lastPathComponent
+                        self.say(String(format: "軌道: %d コマ / 追跡 %.1f 秒 + 軌道 %.1f 秒", p.count, st.trackMs / 1000, st.pathMs / 1000))
+                    }
                     self.say(String(format: "完了: %d コマ / %.0f 秒 / %.1f fps / 熱 %@→%@", st.frames, st.elapsed, st.fps, st.thermalStart, st.thermalEnd))
                     b.end(success: true)
                     self.finish()
@@ -206,6 +211,7 @@ struct ContentView: View {
                         Text("CPU").tag(MLComputeUnits.cpuOnly)
                     }
                     Toggle("Neural Engine 向けのモデル", isOn: $m.cfg.neuralEngineModels)
+                    Toggle("ズームの軌道も作る", isOn: $m.cfg.buildPath)
                     Picker("長さ", selection: $m.cfg.maxSeconds) {
                         Text("先頭 10 秒").tag(10.0)
                         Text("先頭 60 秒").tag(60.0)

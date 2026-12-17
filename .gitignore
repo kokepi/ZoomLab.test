@@ -2,3 +2,4 @@ ZoomLab.xcodeproj/
 ZoomLab/Info.plist
 ZoomLab/Models/
 build/
+.build/
