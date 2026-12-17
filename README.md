@@ -10,6 +10,7 @@ iPhone の端末内でダイナミックズームを作れるかを試す実験�
 
 | 物 | 置き場 |
 | --- | --- |
+| 目指すユーザー体験（最小の流れ・入れる/入れない・成功の基準） | [`docs/minimum-user-experience.md`](docs/minimum-user-experience.md) |
 | 現行の仕様（検出 → 追跡 → 軌道 → 書き出し、UI を除く） | [`docs/on-device-zoom-spec.md`](docs/on-device-zoom-spec.md) |
 | アプリのコード（SwiftUI） | `ZoomLab/` |
 | 追跡とズームの軌道（サーバーの移植、Swift パッケージ） | `ZoomCore/` |
