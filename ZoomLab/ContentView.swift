@@ -10,7 +10,9 @@ struct PickedMovie: Transferable {
         FileRepresentation(contentType: .movie) { SentTransferredFile($0.url) } importing: { received in
             let dst = FileManager.default.temporaryDirectory.appendingPathComponent(received.file.lastPathComponent)
             try? FileManager.default.removeItem(at: dst)
-            try FileManager.default.copyItem(at: received.file, to: dst)
+            // 4K の試合は 2GB 前後あるので、写さずに動かす
+            do { try FileManager.default.moveItem(at: received.file, to: dst) }
+            catch { try FileManager.default.copyItem(at: received.file, to: dst) }
             return PickedMovie(url: dst)
         }
     }
@@ -123,7 +125,8 @@ struct ContentView: View {
         NavigationStack {
             Form {
                 Section("動画") {
-                    PhotosPicker("写真から動画を選ぶ", selection: $pick, matching: .videos)
+                    // .current: 元の形式（HEVC・HDR）のまま受け取る。既定の .automatic だと H.264 などへ変換し直すので非常に遅い
+                    PhotosPicker("写真から動画を選ぶ", selection: $pick, matching: .videos, preferredItemEncoding: .current)
                     if m.loading { ProgressView("読み込み中") }
                     if let u = m.movie { Text(u.lastPathComponent).font(.footnote) }
                 }
