@@ -28,6 +28,23 @@ final class ParityTests: XCTestCase {
         }
     }
 
+    /// ゴールとピッチを渡したとき（サーバーのズームの頼み方と同じ）も同じ軌道
+    func testPathWithGoalsAndPitchMatchesServer() throws {
+        let g = try json("golden_path_geo.json") as! [String: Any]
+        let pt = { (a: Any) -> [(Double, Double)] in (a as! [[String: Double]]).map { ($0["x"]!, $0["y"]!) } }
+        let p = try FullPath.build(tracks: try goldenTracks(), ball: try goldenBall(), fine: try tiles(),
+                                   goals: pt(g["goals"]!), pitch: pt(g["pitch"]!))
+        var md = 0.0
+        for k in ["cx", "cy", "w"] {
+            let a = k == "cx" ? p.cx : k == "cy" ? p.cy : p.w
+            let b = g[k] as! [Double]
+            XCTAssertEqual(a.count, b.count)
+            md = max(md, zip(a, b).map { abs($0 - $1) }.max()!)
+        }
+        print("path max diff (goals + pitch):", md)
+        XCTAssertLessThanOrEqual(md, 0.05)
+    }
+
     /// 人がほとんど写らない短い映像でも落ちずにエラーを返す
     func testTooFewPlayersThrows() {
         let t = Tracker(videoHeight: 720, fps: 30000.0 / 1001, scale: 1.5)

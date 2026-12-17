@@ -4,8 +4,11 @@ import Foundation
 public typealias FineDet = (frame: Int, dets: [[Double]])
 
 /// v5: v2 の軌道に「必ず枠に入れる範囲」を足す（vcam/guard.py の移植）。
-/// 2026-10-27 に承認された設定（APPROVED_2026_10_27）。試合用ゴールとピッチの多角形は使わない。
+/// 2026-10-27 に承認された設定（APPROVED_2026_10_27）。試合用ゴール（goals）とピッチの多角形（pitch）は引数で受け取る。
 enum Guard {
+    /// 試合用ゴール = (ゴール口の足元 x, y 1080 座標, ゴールの箱 x1, y1, x2, y2 4K 座標)
+    typealias Goal = (foot: (Double, Double), box: [Double])
+    static let goalRadiusM = 8.0, goalMinPlayers = 3, goalHoldS = 2.0, goalBallGate = 12.0
     static let fps = 29.97
     static let yh = 254.0, hc = 4.4, f = 700.0, cx0 = 960.0
     static let fineConf = 0.3, fineLowConf = 0.2, fineMinY4K = 660.0
@@ -26,8 +29,33 @@ enum Guard {
         return hypot(ga.0 - gb.0, ga.1 - gb.1)
     }
 
+    /// 落下点の候補がピッチの内側（線から体 0.5 人分以上内）か。画面の端に沿う辺は線ではないので距離を測らない
+    static func insidePitch(_ q: (Double, Double), _ pitch: [(Double, Double)]?, _ scale: ScaleTable) -> Bool {
+        guard let pitch else { return true }
+        let x = q.0 * 2, y = q.1 * 2
+        let m = scale.bodyH(q.1) * 2 * 0.5
+        var inside = false
+        var j = pitch.count - 1
+        for k in pitch.indices {
+            let (xi, yi) = pitch[k], (xj, yj) = pitch[j]
+            if (yi > y) != (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi { inside.toggle() }
+            j = k
+        }
+        if !inside { return false }
+        for k in pitch.indices {
+            let (x1, y1) = pitch[(k - 1 + pitch.count) % pitch.count], (x2, y2) = pitch[k]
+            let t = max(0.0, min(1.0, ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / max((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1), 1e-9)))
+            let onEdge = (x2 == 0 || x2 == 3840) && (x1 == 0 || x1 == 3840)
+            if hypot(x - (x1 + t * (x2 - x1)), y - (y1 + t * (y2 - y1))) < m && !onEdge && !(y1 == 2160 && y2 == 2160) {
+                return false
+            }
+        }
+        return true
+    }
+
     static func apply(cx: [Double], cy: [Double], w: [Double], tracks tr: TrackFrames,
-                      ballObs: [(Double, Double)?], fine: [FineDet], scale: ScaleTable)
+                      ballObs: [(Double, Double)?], fine: [FineDet], scale: ScaleTable,
+                      goals: [Goal] = [], pitch: [(Double, Double)]? = nil)
         -> (cx: [Double], cy: [Double], w: [Double]) {
         let n = cx.count
         let farLine = scale.farLine()
@@ -146,7 +174,8 @@ enum Guard {
         if flight > 0 {
             for (a, b) in zip(ok.dropLast(), ok.dropFirst()) where flightGap(a, b, ok) {
                 for c in (a + 1)..<b {
-                    let qs = (low[c] ?? []).filter { q in spots.allSatisfy { hypot(q.0 - $0.0, q.1 - $0.1) >= spotPx } }
+                    let qs = (low[c] ?? []).filter { q in insidePitch(q, pitch, scale)
+                        && spots.allSatisfy { hypot(q.0 - $0.0, q.1 - $0.1) >= spotPx } }
                     if !qs.isEmpty {
                         let q = qs.min { hypot($0.0 - bx[a], $0.1 - by[a]) < hypot($1.0 - bx[a], $1.1 - by[a]) }!
                         bx[c] = q.0; by[c] = q.1
@@ -189,6 +218,50 @@ enum Guard {
                 r[2] = max(r[2], bx[j] * 2 + pad[j]); r[3] = max(r[3], by[j] * 2 + pad[j] * 0.5)
             }
             if any { merge(i, r) }
+        }
+
+        // (b) ゴール前: 試合用ゴールから 8m 以内に 3 人以上いたら、ゴール口とその周りの選手。
+        // ボールが見えていて（いま〜2 秒先・0.3 秒前）、そのどれもゴールから 12m より遠いときはかけない
+        if !goals.isEmpty {
+            var greq = [[Double]](repeating: [.nan, .nan, .nan, .nan], count: n)
+            let bg = (0..<n).map { known[$0] ? ground(bx[$0], by[$0]) : (0, 0) }
+            let G = goals.map { ground($0.foot.0, $0.foot.1) }
+            for i in 0..<tr.count {
+                var pts: [[Double]] = [], pg: [(Double, Double)] = []
+                for k in tr.frame(i) where tr.box[k][3] > farLine {
+                    let b = tr.box[k]
+                    pts.append(b); pg.append(ground((b[0] + b[2]) / 2, b[3]))
+                }
+                for (gi, goal) in goals.enumerated() {
+                    let g = G[gi]
+                    if goalBallGate > 0 {
+                        var any = false, md = Double.infinity
+                        for j in max(0, i - back)..<min(n, i + ahead + 1) where known[j] {
+                            any = true; md = min(md, hypot(bg[j].0 - g.0, bg[j].1 - g.1))
+                        }
+                        if any && md > goalBallGate { continue }
+                    }
+                    var near: [[Double]] = []
+                    for (k, p) in pg.enumerated() where hypot(p.0 - g.0, p.1 - g.1) < goalRadiusM { near.append(pts[k]) }
+                    if near.count < goalMinPlayers { continue }
+                    var xs = [goal.box[0], goal.box[2]], ys = [goal.box[1], goal.box[3]]
+                    for b in near { xs += [b[0] * 2, b[2] * 2]; ys += [b[1] * 2, b[3] * 2] }
+                    let r = [xs.min()!, ys.min()!, xs.max()!, ys.max()!]
+                    if i >= n { continue }
+                    greq[i] = greq[i][0].isNaN ? r
+                        : [min(greq[i][0], r[0]), min(greq[i][1], r[1]), max(greq[i][2], r[2]), max(greq[i][3], r[3])]
+                }
+            }
+            let hold = Int(goalHoldS * fps)
+            for i in 0..<n {
+                var r = [Double.infinity, .infinity, -Double.infinity, -Double.infinity]
+                var any = false
+                for j in max(0, i - hold)..<min(n, i + hold + 1) where !greq[j][0].isNaN {
+                    any = true
+                    r = [min(r[0], greq[j][0]), min(r[1], greq[j][1]), max(r[2], greq[j][2]), max(r[3], greq[j][3])]
+                }
+                if any { merge(i, r) }
+            }
         }
 
         // (c) 見失ったら引く

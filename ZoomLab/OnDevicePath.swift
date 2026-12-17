@@ -41,8 +41,44 @@ final class OnDevicePath {
 
     var frames: Int { tracker.frames.count }
 
-    func build() throws -> ZoomPath {
-        let p = try FullPath.build(tracks: tracker.frames, ball: tracker.ball, fine: fine)
+    func build(_ geo: PitchGeometry) throws -> ZoomPath {
+        let p = try FullPath.build(tracks: tracker.frames, ball: tracker.ball, fine: fine,
+                                   goals: geo.goals.map { ($0[0], $0[1]) },
+                                   pitch: geo.pitch.count >= 3 ? geo.pitch.map { ($0[0], $0[1]) } : nil)
         return ZoomPath(fps: fps, src: [3840, 2160], cx: p.cx, cy: p.cy, w: p.w)
+    }
+
+    /// 前に書き出した検出の結果（-full384.jsonl と、同じ名前の -tiles768.jsonl があればそれも）から作り直す
+    static func fromFiles(full: URL) throws -> OnDevicePath {
+        let text = try String(contentsOf: full, encoding: .utf8)
+        var lines = text.split(separator: "\n")
+        guard let head = lines.first,
+              let h = try JSONSerialization.jsonObject(with: Data(head.utf8)) as? [String: Any],
+              let input = h["input"] as? [String: Any],
+              let width = input["width"] as? Int, let fps = input["fps"] as? Double else {
+            throw NSError(domain: "ZoomLab", code: 30, userInfo: [NSLocalizedDescriptionKey: "raw_detections/v1 の見出しがありません"])
+        }
+        lines.removeFirst()
+        let z = OnDevicePath(width: width, fps: fps)
+        for l in lines { z.addFull(try dets(l).1) }
+        let tiles = full.deletingLastPathComponent().appendingPathComponent(
+            full.lastPathComponent.replacingOccurrences(of: "-full384.jsonl", with: "-tiles768.jsonl"))
+        if tiles != full, let t = try? String(contentsOf: tiles, encoding: .utf8) {
+            for l in t.split(separator: "\n").dropFirst() {
+                let (i, ds) = try dets(l)
+                z.addTiles(frame: i, ds)
+            }
+        }
+        return z
+    }
+
+    private static func dets(_ line: Substring) throws -> (Int, [Det]) {
+        let row = try JSONSerialization.jsonObject(with: Data(line.utf8)) as! [String: Any]
+        let ds = (row["detections"] as? [[String: Any]] ?? []).map { d -> Det in
+            let b = (d["bbox"] as! [NSNumber]).map(\.floatValue)
+            return Det(label: d["label"] as! String, score: (d["score"] as! NSNumber).floatValue,
+                       x0: b[0], y0: b[1], x1: b[2], y1: b[3])
+        }
+        return (row["frame_index"] as? Int ?? 0, ds)
     }
 }

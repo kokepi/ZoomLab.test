@@ -17,6 +17,7 @@ struct RunConfig {
     var maxSeconds: Double = 60     // 0 なら最後まで
     var tileStep = 10               // 本番の細かい検出と同じ 10 コマおき
     var buildPath = true            // 検出の後にズームの軌道（-path.json）も作る
+    var geometry = PitchGeometry.saved()  // ゴールとピッチ（無ければ使わない）
 }
 
 /// 1 回の実行の数字。
@@ -182,7 +183,7 @@ final class VideoRunner {
         if let zoom, zoom.frames > 0 {
             let tp = Date()
             do {
-                try zoom.build().save(pathURL)
+                try zoom.build(cfg.geometry).save(pathURL)
                 madePath = true
             } catch {
                 st.error = "軌道: \(error)"   // 検出の結果は残す
