@@ -27,6 +27,9 @@ struct RunStats: Codable {
     var thermalStart = "", thermalEnd = ""
     var batteryStart: Float = -1, batteryEnd: Float = -1
     var videoFps = 0.0, width = 0, height = 0
+    /// 最後まで終わったか（途中で止まった・落ちたときは false のまま残る）
+    var finished = false
+    var error: String?
     var fps: Double { elapsed > 0 ? Double(frames) / elapsed : 0 }
 }
 
@@ -102,9 +105,24 @@ final class VideoRunner {
         UIDevice.current.isBatteryMonitoringEnabled = true
         st.batteryStart = UIDevice.current.batteryLevel
         let t0 = Date()
+        let statsURL = outDir.appendingPathComponent("\(stem)-stats.json")
+        // stats は途中でも書く（アプリが落ちる・閉じられると最後の書き込みまで届かないため）
+        func writeStats() throws {
+            st.thermalEnd = thermalName(ProcessInfo.processInfo.thermalState)
+            st.batteryEnd = UIDevice.current.batteryLevel
+            st.elapsed = Date().timeIntervalSince(t0)
+            var statsObj = (try? JSONSerialization.jsonObject(with: JSONEncoder().encode(st))) as? [String: Any] ?? [:]
+            statsObj["mode"] = cfg.mode.rawValue
+            statsObj["compute_units"] = unitsName(cfg.units)
+            statsObj["neural_engine_models"] = cfg.neuralEngineModels
+            statsObj["device"] = deviceModel()
+            statsObj["os"] = UIDevice.current.systemVersion
+            try JSONSerialization.data(withJSONObject: statsObj, options: [.prettyPrinted, .sortedKeys]).write(to: statsURL, options: .atomic)
+        }
         guard reader.startReading() else { throw reader.error ?? NSError(domain: "ZoomLab", code: 11) }
         let tiles = Regions.tiles(width: W), nearY = Regions.nearYMin(width: W)
         var i = 0
+        do {
         while !cancelled {
             let td = Date()
             guard let sb = output.copyNextSampleBuffer(), let pb = CMSampleBufferGetImageBuffer(sb) else { break }
@@ -134,20 +152,20 @@ final class VideoRunner {
             st.frames = i
             st.elapsed = Date().timeIntervalSince(t0)
             if i % 15 == 0 { progress(st, Double(i) / Double(total)) }
+            if i % 300 == 0 { try writeStats() }
+        }
+        } catch {
+            reader.cancelReading()
+            try? fullOut?.close(); try? tileOut?.close()
+            st.error = error.localizedDescription
+            try? writeStats()
+            throw error
         }
         reader.cancelReading()
         try fullOut?.close(); try tileOut?.close()
-        st.thermalEnd = thermalName(ProcessInfo.processInfo.thermalState)
-        st.batteryEnd = UIDevice.current.batteryLevel
-        st.elapsed = Date().timeIntervalSince(t0)
-        let statsURL = outDir.appendingPathComponent("\(stem)-stats.json")
-        var statsObj = (try? JSONSerialization.jsonObject(with: JSONEncoder().encode(st))) as? [String: Any] ?? [:]
-        statsObj["mode"] = cfg.mode.rawValue
-        statsObj["compute_units"] = unitsName(cfg.units)
-        statsObj["neural_engine_models"] = cfg.neuralEngineModels
-        statsObj["device"] = deviceModel()
-        statsObj["os"] = UIDevice.current.systemVersion
-        try JSONSerialization.data(withJSONObject: statsObj, options: [.prettyPrinted, .sortedKeys]).write(to: statsURL)
+        st.finished = !cancelled && i >= total - 1
+        if let e = reader.error { st.error = e.localizedDescription }
+        try writeStats()
         progress(st, 1)
         return (st, [fullOut != nil ? fullURL : nil, tileOut != nil ? tileURL : nil, statsURL].compactMap { $0 })
     }
