@@ -31,6 +31,12 @@ final class LabModel: ObservableObject {
     private var runner: VideoRunner?
     private var bg: BackgroundRun?
     private var scoped: URL?
+    @Published var zoomPath: ZoomPath?
+    @Published var zoomPathName = ""
+    @Published var exporting = false
+    @Published var exportProgress = 0.0
+    @Published var exportSeconds: Double = 60   // 0 なら最後まで
+    private var exporter: ZoomExporter?
 
     var docs: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0] }
 
@@ -48,6 +54,48 @@ final class LabModel: ObservableObject {
             say("ファイルを開けません: \(error.localizedDescription)")
         }
     }
+
+    /// 軌道の JSON（サーバーの vcam と同じ形）を読む
+    func usePath(_ result: Result<URL, Error>) {
+        do {
+            let url = try result.get()
+            let ok = url.startAccessingSecurityScopedResource()
+            defer { if ok { url.stopAccessingSecurityScopedResource() } }
+            let p = try ZoomPath.load(url)
+            zoomPath = p; zoomPathName = url.lastPathComponent
+            say("軌道: \(url.lastPathComponent)（\(p.count) コマ）")
+        } catch {
+            say("軌道を読めません: \(error.localizedDescription)")
+        }
+    }
+
+    /// 軌道どおりに切り出して 1080p の動画を書き出す
+    func exportZoom() {
+        guard let movie, let zoomPath, !exporting, !running else { return }
+        exporting = true; exportProgress = 0
+        UIApplication.shared.isIdleTimerDisabled = true
+        let ex = ZoomExporter(); exporter = ex
+        let out = docs.appendingPathComponent(movie.deletingPathExtension().lastPathComponent + "-zoom-"
+            + ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "") + ".mp4")
+        let secs = exportSeconds
+        let t0 = Date()
+        say("書き出し開始（画面はこのまま。閉じると止まります）")
+        Task {
+            do {
+                try await ex.run(movie: movie, path: zoomPath, out: out, maxSeconds: secs) { p in
+                    Task { @MainActor in self.exportProgress = p }
+                }
+                say(String(format: "書き出し完了: %.0f 秒", Date().timeIntervalSince(t0)))
+                outputs = [out]
+            } catch {
+                say("書き出し失敗: \(error.localizedDescription)")
+            }
+            exporting = false
+            UIApplication.shared.isIdleTimerDisabled = false
+        }
+    }
+
+    func cancelExport() { exporter?.cancel() }
 
     func load(_ item: PhotosPickerItem?) {
         guard let item else { return }
@@ -135,6 +183,7 @@ struct ContentView: View {
     @StateObject private var m = LabModel()
     @State private var pick: PhotosPickerItem?
     @State private var importing = false
+    @State private var importingPath = false
 
     var body: some View {
         NavigationStack {
@@ -172,6 +221,21 @@ struct ContentView: View {
                         Button("モデルの速さだけ測る") { m.benchmark() }
                     }
                 }
+                Section("ズームの書き出し") {
+                    Button("軌道ファイル（.json）を選ぶ") { importingPath = true }
+                    if m.zoomPath != nil { Text(m.zoomPathName).font(.footnote) }
+                    Picker("長さ", selection: $m.exportSeconds) {
+                        Text("先頭 60 秒").tag(60.0)
+                        Text("最後まで").tag(0.0)
+                    }
+                    if m.exporting {
+                        ProgressView(value: m.exportProgress)
+                        Button("書き出しを止める", role: .destructive) { m.cancelExport() }
+                    } else {
+                        Button("ズームの動画を書き出す") { m.exportZoom() }
+                            .disabled(m.movie == nil || m.zoomPath == nil || m.running)
+                    }
+                }
                 Section("数字") {
                     LabeledContent("コマ", value: "\(m.stats.frames)")
                     LabeledContent("速さ", value: String(format: "%.1f コマ/秒", m.stats.fps))
@@ -194,6 +258,7 @@ struct ContentView: View {
             .navigationTitle("ZoomLab")
             .onChange(of: pick) { _, new in m.load(new) }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.movie]) { m.useFile($0) }
+            .background(EmptyView().fileImporter(isPresented: $importingPath, allowedContentTypes: [.json]) { m.usePath($0) })
         }
     }
 }

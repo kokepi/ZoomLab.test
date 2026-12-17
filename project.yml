@@ -32,6 +32,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiredDeviceCapabilities: [arm64]
+        NSPhotoLibraryAddUsageDescription: 書き出したズームの動画を写真に保存します
         # アプリを閉じても検出を続ける（iOS 26 の BGContinuedProcessingTask。BackgroundRun.swift）
         BGTaskSchedulerPermittedIdentifiers: ["app.kickreel.zoomlab.run.*"]
         UIBackgroundModes: [processing]
