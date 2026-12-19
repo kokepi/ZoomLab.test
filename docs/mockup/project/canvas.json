@@ -128,6 +128,14 @@
    "h": 844,
    "title": "3 ゴールの次にピッチの角へ",
    "is_interactive": true
+  },
+  "About.dc.html": {
+   "x": 2350,
+   "y": 1224,
+   "w": 390,
+   "h": 844,
+   "title": "このアプリについて（ⓘ）",
+   "is_interactive": true
   }
  },
  "order": [

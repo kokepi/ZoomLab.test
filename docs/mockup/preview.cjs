@@ -54,4 +54,5 @@ await p.screenshot({path:path.join(OUT,'picked.png')});await cl('これで決定
 await cl('通知をOKする');console.log('通知',await p.getByText('できたら通知でお知らせします').count());
 await p.getByRole('button',{name:/試合の動画ができました/}).click({timeout:20000});await cl('再生');await p.waitForTimeout(1500);await cl('写真に保存');await p.waitForTimeout(1900);await p.screenshot({path:path.join(OUT,'end.png')});
 await cl('ゴールとピッチを選び直す');await cl('選ばずに進む');console.log('戻る',await p.getByText('試合の動画ができました').count());
+await cl('このアプリについて');await p.screenshot({path:path.join(OUT,'about.png')});await cl('はじめの説明をもう一度見る');await cl('次へ');await cl('次へ');await cl('はじめる');console.log('説明から戻る',await p.getByText('試合の動画ができました').count());
 console.log('errors',[...errs]);await b.close()})();
