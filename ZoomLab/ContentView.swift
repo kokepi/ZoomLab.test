@@ -243,6 +243,7 @@ struct ContentView: View {
             }
         }
     }
+    @AppStorage("onboardingDone") private var onboardingDone = false
     @State private var importKind = Importing.movie
     @State private var showImporter = false
     private func open(_ k: Importing) { importKind = k; showImporter = true }
@@ -329,6 +330,7 @@ struct ContentView: View {
                 }
             }
             .navigationTitle("ZoomLab")
+            .toolbar { Button("使い方") { onboardingDone = false } }
             .onChange(of: pick) { _, new in m.load(new) }
             .fileImporter(isPresented: $showImporter, allowedContentTypes: importKind.types) { r in
                 switch importKind {
