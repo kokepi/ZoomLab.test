@@ -39,6 +39,8 @@ final class LabModel: ObservableObject {
     private var exporter: ZoomExporter?
     @Published var geometry = PitchGeometry.saved()
     @Published var buildingPath = false
+    /// 作成中に「通知をOKすると…」の案内を出すか（通知の許可がまだ決まっていないときだけ）
+    @Published var askNotice = false
 
     var docs: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0] }
 
@@ -162,6 +164,7 @@ final class LabModel: ObservableObject {
         cfg.geometry = geometry
         let cfg = self.cfg, docs = self.docs
         let b = BackgroundRun(); bg = b
+        Task { askNotice = await DoneNotice.undecided() }
         if let note = b.begin(units: cfg.units, onExpire: { [weak self] in
             self?.say("システムが裏での実行を止めました（ここまでの結果は残っています）")
             r.cancel()
@@ -180,18 +183,26 @@ final class LabModel: ObservableObject {
                     }
                     self.say(String(format: "完了: %d コマ / %.0f 秒 / %.1f fps / 熱 %@→%@", st.frames, st.elapsed, st.fps, st.thermalStart, st.thermalEnd))
                     b.end(success: true)
+                    DoneNotice.post(st.finished ? "作成が完了しました（\(movie.lastPathComponent)）"
+                                                : "作成が途中で止まりました。ここまでの結果は残っています")
                     self.finish()
                 }
             } catch {
-                DispatchQueue.main.async { self.say("失敗: \(error.localizedDescription)"); b.end(success: false); self.finish() }
+                DispatchQueue.main.async { self.say("失敗: \(error.localizedDescription)"); b.end(success: false)
+                    DoneNotice.post("作成に失敗しました。アプリを開いて記録を確かめてください"); self.finish() }
             }
         }
     }
 
     func cancel() { runner?.cancel() }
 
+    func allowNotice() {
+        askNotice = false
+        Task { await DoneNotice.ask() }
+    }
+
     private func finish() {
-        running = false
+        running = false; askNotice = false
         UIApplication.shared.isIdleTimerDisabled = false
     }
 
@@ -278,6 +289,10 @@ struct ContentView: View {
                 Section {
                     if m.running {
                         ProgressView(value: m.progress)
+                        if m.askNotice {
+                            Text("通知をOKすると、作成が完了したらお知らせします。").font(.footnote)
+                            Button("通知をOKする") { m.allowNotice() }
+                        }
                         Button("止める", role: .destructive) { m.cancel() }
                     } else {
                         Button("検出をはじめる") { m.start() }.disabled(m.movie == nil)
