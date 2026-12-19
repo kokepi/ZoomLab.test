@@ -43,15 +43,16 @@ for(const c of Object.keys(JSON.parse(comps))){const p=await open(c,c==='Scene'?
 // 通し
 const p=await open('Main');const cl=t=>p.getByRole('button',{name:t}).first().click({timeout:3000});
 for(const n of ['次へ','次へ','はじめる'])await cl(n);
-await cl('高さ');await cl('高い位置から撮るには');await p.screenshot({path:path.join(OUT,'gear.png'),fullPage:true});await cl('高い位置から撮るには');await cl('高さ');
-await cl('4K');await p.screenshot({path:path.join(OUT,'fourk.png')});await cl('4K');await cl('目立つ色');await p.screenshot({path:path.join(OUT,'color.png')});await p.getByRole('button',{name:'理解しました',exact:true}).click();
-for(const [n] of [['高さ'],['空き容量'],['4K'],['0.5×'],['構図']]){await cl(n);await p.getByRole('button',{name:n+(n==='4K'?'・30fps':'')+' OK',exact:true}).click()}
-for(const n of ['横向き','電池','機内モード','触らない'])await cl(n);
+await cl('高さ');await cl('撮り方がわからない');await p.screenshot({path:path.join(OUT,'gear.png'),fullPage:true});await cl('撮り方がわからない');await cl('高さ');
+await cl('カメラの使い方を確認');await p.screenshot({path:path.join(OUT,'fourk.png'),fullPage:true});await cl('カメラの使い方を確認');await cl('目立つ色');await p.screenshot({path:path.join(OUT,'color.png')});await p.getByRole('button',{name:'目立つ色にできそう',exact:true}).click();
+for(const [n,ok] of [['高さ','高い位置から撮れそう'],['空き容量','空き容量は足りそう'],['カメラの使い方を確認','カメラの設定ができた'],['構図','全部入った']]){await cl(n);await p.getByRole('button',{name:ok,exact:true}).click()}
+for(const n of ['横向き',/^4K・30fps/,/^0\.5×/,'電池','機内モード','触らない'])await cl(n);
 console.log('撮影OK',await p.getByText('撮影 OK').count());await p.screenshot({path:path.join(OUT,'flowdone.png')});
 await cl('撮影が終わったら動画を選ぶ画面へ');await cl('ファイルから選ぶ');await cl('作る');
 for(const[x,y]of[[269,439],[1104,292],[743,803],[138,384],[897,291],[1413,334]]){const bx=await p.getByRole('button',{name:/タップ/}).boundingBox();await p.mouse.click(bx.x+x/1600*bx.width,bx.y+y/900*bx.height)}
-await p.screenshot({path:path.join(OUT,'picked.png')});await p.waitForTimeout(1800);console.log('待つ',await p.getByText('閉じて大丈夫').count());
+await p.screenshot({path:path.join(OUT,'picked.png')});await cl('これで決定');await p.waitForTimeout(300);console.log('待つ',await p.getByText('閉じて大丈夫').count());
 await cl('通知をOKする');console.log('通知',await p.getByText('できたら通知でお知らせします').count());
 await p.getByRole('button',{name:/試合の動画ができました/}).click({timeout:20000});await cl('再生');await p.waitForTimeout(1500);await cl('写真に保存');await p.waitForTimeout(1900);await p.screenshot({path:path.join(OUT,'end.png')});
 await cl('ゴールとピッチを選び直す');await cl('選ばずに進む');console.log('戻る',await p.getByText('試合の動画ができました').count());
+await cl('このアプリについて');await p.screenshot({path:path.join(OUT,'about.png')});await cl('はじめの説明をもう一度見る');await cl('次へ');await cl('次へ');await cl('はじめる');console.log('説明から戻る',await p.getByText('試合の動画ができました').count());
 console.log('errors',[...errs]);await b.close()})();

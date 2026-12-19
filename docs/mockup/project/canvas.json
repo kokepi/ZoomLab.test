@@ -1,173 +1,202 @@
 {
- "v": 3,
- "createdOnFiles": {
-  "v": 1,
-  "at": "2026-12-17T14:56:35Z"
- },
- "title": "ZoomLab 最小体験のモックアップ",
- "launch": {
-  "view": "canvas"
- },
- "pages": [],
- "boards": {
-  "Main.dc.html": {
-   "x": 0,
-   "y": 0,
-   "w": 390,
-   "h": 844,
-   "title": "はじめから触る",
-   "is_interactive": true
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "About.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "このアプリについて（ⓘ）",
+      "w": 390,
+      "x": 2350,
+      "y": 1224
+    },
+    "Camera.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "撮影チェックリスト：カメラの使い方を確認を開いた",
+      "w": 390,
+      "x": 2820,
+      "y": 1224
+    },
+    "Check.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "0 撮影チェックリスト",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Height.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "撮影チェックリスト：高さの説明を開いた",
+      "w": 390,
+      "x": 0,
+      "y": 1224
+    },
+    "Intro1.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "はじめて開いた 1：中継のように",
+      "w": 390,
+      "x": 0,
+      "y": 2448
+    },
+    "Intro2.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "はじめて開いた 2：置いたまま",
+      "w": 390,
+      "x": 470,
+      "y": 2448
+    },
+    "Intro3.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "はじめて開いた 3：向き・不向き",
+      "w": 390,
+      "x": 940,
+      "y": 2448
+    },
+    "LowRes.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "作る前：4K ではなかった",
+      "w": 390,
+      "x": 940,
+      "y": 1224
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "はじめから触る",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Make.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "2 作る",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Pick.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "1 動画を選ぶ",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Pitch.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "3 ゴールとピッチを選ぶ",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "Pitch2.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "3 ゴールの次にピッチの角へ",
+      "w": 390,
+      "x": 1880,
+      "y": 1224
+    },
+    "Ready.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "できあがりの通知",
+      "w": 390,
+      "x": 1410,
+      "y": 1224
+    },
+    "Scene.dc.html": {
+      "h": 360,
+      "title": "部品：試合の絵",
+      "w": 640,
+      "x": 3370,
+      "y": 0
+    },
+    "Trial.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "撮影チェックリスト：試し撮りを確かめた",
+      "w": 390,
+      "x": 470,
+      "y": 1224
+    },
+    "Wait.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "4 閉じて待つ",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "Watch.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "5 見る・渡す",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    }
   },
-  "Pick.dc.html": {
-   "x": 470,
-   "y": 0,
-   "w": 390,
-   "h": 844,
-   "title": "1 動画を選ぶ",
-   "is_interactive": true
+  "createdOnFiles": {
+    "at": "2026-12-17T14:56:35Z",
+    "v": 1
   },
-  "Make.dc.html": {
-   "x": 940,
-   "y": 0,
-   "w": 390,
-   "h": 844,
-   "title": "2 作る",
-   "is_interactive": true
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
   },
-  "Pitch.dc.html": {
-   "x": 1410,
-   "y": 0,
-   "w": 390,
-   "h": 844,
-   "title": "3 ゴールとピッチを選ぶ",
-   "is_interactive": true
+  "notes": {
+    "flow": {
+      "kind": "title1",
+      "maxW": 3210,
+      "text": "撮影チェックリストから、見るまで",
+      "x": 0,
+      "y": -260
+    },
+    "intro": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "はじめて開いたとき（そのあと撮影チェックリストへ）",
+      "x": 0,
+      "y": 2188
+    },
+    "more": {
+      "kind": "title1",
+      "maxW": 3210,
+      "text": "途中で出る画面",
+      "x": 0,
+      "y": 964
+    }
   },
-  "Wait.dc.html": {
-   "x": 1880,
-   "y": 0,
-   "w": 390,
-   "h": 844,
-   "title": "4 閉じて待つ",
-   "is_interactive": true
-  },
-  "Watch.dc.html": {
-   "x": 2350,
-   "y": 0,
-   "w": 390,
-   "h": 844,
-   "title": "5 見る・渡す",
-   "is_interactive": true
-  },
-  "Height.dc.html": {
-   "x": 0,
-   "y": 1224,
-   "w": 390,
-   "h": 844,
-   "title": "撮影チェックリスト：高さの説明を開いた",
-   "is_interactive": true
-  },
-  "Trial.dc.html": {
-   "x": 470,
-   "y": 1224,
-   "w": 390,
-   "h": 844,
-   "title": "撮影チェックリスト：試し撮りを確かめた",
-   "is_interactive": true
-  },
-  "LowRes.dc.html": {
-   "x": 940,
-   "y": 1224,
-   "w": 390,
-   "h": 844,
-   "title": "作る前：4K ではなかった",
-   "is_interactive": true
-  },
-  "Ready.dc.html": {
-   "x": 1410,
-   "y": 1224,
-   "w": 390,
-   "h": 844,
-   "title": "できあがりの通知",
-   "is_interactive": true
-  },
-  "Scene.dc.html": {
-   "x": 2900,
-   "y": 0,
-   "w": 640,
-   "h": 360,
-   "title": "部品：試合の絵"
-  },
-  "Intro1.dc.html": {
-   "x": 0,
-   "y": 2448,
-   "w": 390,
-   "h": 844,
-   "title": "はじめて開いた 1：中継のように",
-   "is_interactive": true
-  },
-  "Intro2.dc.html": {
-   "x": 470,
-   "y": 2448,
-   "w": 390,
-   "h": 844,
-   "title": "はじめて開いた 2：置いたまま",
-   "is_interactive": true
-  },
-  "Intro3.dc.html": {
-   "x": 940,
-   "y": 2448,
-   "w": 390,
-   "h": 844,
-   "title": "はじめて開いた 3：向き・不向き",
-   "is_interactive": true
-  },
-  "Pitch2.dc.html": {
-   "x": 1880,
-   "y": 1224,
-   "w": 390,
-   "h": 844,
-   "title": "3 ゴールの次にピッチの角へ",
-   "is_interactive": true
-  }
- },
- "order": [
-  "Main.dc.html",
-  "Pick.dc.html",
-  "Make.dc.html",
-  "Pitch.dc.html",
-  "Wait.dc.html",
-  "Watch.dc.html",
-  "Height.dc.html",
-  "Trial.dc.html",
-  "LowRes.dc.html",
-  "Ready.dc.html",
-  "Intro1.dc.html",
-  "Intro2.dc.html",
-  "Intro3.dc.html",
-  "Scene.dc.html"
- ],
- "notes": {
-  "flow": {
-   "x": 0,
-   "y": -260,
-   "text": "撮影チェックリストから、見るまで",
-   "kind": "title1",
-   "maxW": 2740
-  },
-  "more": {
-   "x": 0,
-   "y": 964,
-   "text": "途中で出る画面",
-   "kind": "title1",
-   "maxW": 2270
-  },
-  "intro": {
-   "x": 0,
-   "y": 2188,
-   "text": "はじめて開いたとき（そのあと撮影チェックリストへ）",
-   "kind": "title1",
-   "maxW": 1330
-  }
- },
- "designSystems": []
+  "order": [
+    "Main.dc.html",
+    "Check.dc.html",
+    "Pick.dc.html",
+    "Make.dc.html",
+    "Pitch.dc.html",
+    "Wait.dc.html",
+    "Watch.dc.html",
+    "Height.dc.html",
+    "Trial.dc.html",
+    "LowRes.dc.html",
+    "Ready.dc.html",
+    "Intro1.dc.html",
+    "Intro2.dc.html",
+    "Intro3.dc.html",
+    "Scene.dc.html",
+    "Pitch2.dc.html",
+    "About.dc.html",
+    "Camera.dc.html"
+  ],
+  "pages": [],
+  "title": "ZoomLab 最小体験のモックアップ"
 }
