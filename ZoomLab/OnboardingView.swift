@@ -31,6 +31,15 @@ struct OnboardingView: View {
             .padding(.horizontal, 24)
             .padding(.bottom, 12)
         }
+        .overlay(alignment: .topTrailing) {
+            // kickreel のロゴ（brand-kit/wordmark-compact-*.svg）。モックアップの logoInk / logoPaper と同じ高さと位置
+            Image("KickreelLogo")
+                .resizable()
+                .scaledToFit()
+                .frame(height: 15)
+                .padding(16)
+                .accessibilityLabel("kickreel")
+        }
     }
 
     /// kickreel の Pitch Green（brand-kit/tokens.css の --kr-accent）
