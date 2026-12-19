@@ -42,6 +42,7 @@ for(const c of Object.keys(JSON.parse(comps))){const p=await open(c,c==='Scene'?
  const o=await p.evaluate(()=>[...document.querySelectorAll('button,p,h1')].filter(e=>{const r=e.getBoundingClientRect();return r.right>391||(r.bottom>845&&!e.closest('[style*="overflow-y"]'))}).map(e=>e.textContent.slice(0,30)));if(o.length)console.log(c,'OUT',o);await p.close()}
 // 通し
 const p=await open('Main');const cl=t=>p.getByRole('button',{name:t}).first().click({timeout:3000});
+for(const n of ['次へ','次へ','はじめる'])await cl(n);
 for(const [n] of [['高さ'],['空き容量'],['4K'],['0.5×'],['構図']]){await cl(n);await p.getByRole('button',{name:n+(n==='4K'?'・30fps':'')+' OK',exact:true}).click()}
 for(const n of ['横向き','電池','機内モード','触らない'])await cl(n);
 console.log('撮影OK',await p.getByText('撮影 OK').count());await p.screenshot({path:path.join(OUT,'flowdone.png')});

@@ -96,6 +96,30 @@
    "w": 640,
    "h": 360,
    "title": "部品：試合の絵"
+  },
+  "Intro1.dc.html": {
+   "x": 0,
+   "y": 2448,
+   "w": 390,
+   "h": 844,
+   "title": "はじめて開いた 1：中継のように",
+   "is_interactive": true
+  },
+  "Intro2.dc.html": {
+   "x": 470,
+   "y": 2448,
+   "w": 390,
+   "h": 844,
+   "title": "はじめて開いた 2：置いたまま",
+   "is_interactive": true
+  },
+  "Intro3.dc.html": {
+   "x": 940,
+   "y": 2448,
+   "w": 390,
+   "h": 844,
+   "title": "はじめて開いた 3：向き・不向き",
+   "is_interactive": true
   }
  },
  "order": [
@@ -109,6 +133,9 @@
   "Trial.dc.html",
   "LowRes.dc.html",
   "Ready.dc.html",
+  "Intro1.dc.html",
+  "Intro2.dc.html",
+  "Intro3.dc.html",
   "Scene.dc.html"
  ],
  "notes": {
@@ -125,6 +152,13 @@
    "text": "途中で出る画面",
    "kind": "title1",
    "maxW": 2270
+  },
+  "intro": {
+   "x": 0,
+   "y": 2188,
+   "text": "はじめて開いたとき（そのあと撮る前の確認へ）",
+   "kind": "title1",
+   "maxW": 1330
   }
  },
  "designSystems": []
