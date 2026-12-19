@@ -84,7 +84,7 @@ struct OnboardingView: View {
     // MARK: 3 枚目: 向き・不向き
 
     private var fitPage: some View {
-        screen(title: "小さいコートに絞ったので、\nスマホ 1 台で撮れます",
+        screen(title: "小さいコート専用\nだからスマホ 1 台で撮れます",
              lead: "角に置いた広い画角のスマホに、コート全体が入ります。カメラを動かす仕事は、撮ったあとにアプリが引き受けます。") {
             VStack(alignment: .leading, spacing: 16) {
                 fitList("向いています", icon: "checkmark.circle.fill", color: Self.pitch,
