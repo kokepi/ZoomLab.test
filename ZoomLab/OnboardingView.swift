@@ -60,8 +60,8 @@ struct OnboardingView: View {
              lead: "録画を押したら、試合が終わるまで置いたままで大丈夫です。") {
             VStack(alignment: .leading, spacing: 18) {
                 step(1, "コートの角の、高いところに置く")
-                step(2, "いつものカメラで録画する")
-                step(3, "終わったら、動画を選んで「作る」を押す")
+                step(2, "いつものカメラで録画")
+                step(3, "終わったら、動画を選んで「作る」を押すだけ")
                 Label("動画は iPhone の外に送りません。この iPhone の中だけで作ります。", systemImage: "iphone")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
