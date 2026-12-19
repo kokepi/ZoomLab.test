@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// 初回起動のオンボーディング。kickreel のダイナミックズームの LP（kickreel.app/lp/zoom）の訴求を 3 枚に絞ったもの。
+/// 初回起動のオンボーディング。文言と枚数の正本は docs/mockup/project/Main.dc.html（isOb1〜3）。
+/// 元はkickreel のダイナミックズームの LP（kickreel.app/lp/zoom）を 3 枚に絞ったもの。
 /// 撮る前の要件（高さ・4K・0.5× など）は撮る前のチェックリストの領分なので、ここには書かない
 /// （docs/minimum-user-experience.md §3.2）。チェックリストができたら「はじめる」の次をそこにする。
 struct OnboardingView: View {
@@ -30,13 +31,6 @@ struct OnboardingView: View {
             .padding(.horizontal, 24)
             .padding(.bottom, 12)
         }
-        .overlay(alignment: .topTrailing) {
-            if page < last {
-                Button("スキップ", action: onDone)
-                    .foregroundStyle(.secondary)
-                    .padding()
-            }
-        }
     }
 
     /// kickreel の Pitch Green（brand-kit/tokens.css の --kr-accent）
@@ -45,14 +39,14 @@ struct OnboardingView: View {
     // MARK: 1 枚目: 何ができるか
 
     private var zoomPage: some View {
-        screen(title: "固定撮影の映像を、\nサッカー中継のような\nカメラワークに",
-             lead: "置いたスマホ 1 台で、ボールや選手の動きにあわせてズームします。") {
+        screen(title: "置いて撮るだけで、\n中継のような\nカメラワークに",
+             lead: "置いたスマホ 1 台の映像から、ボールや選手の動きにあわせて寄る映像を作ります。") {
             VStack(alignment: .leading, spacing: 6) {
                 Image("OnboardingZoom")
                     .resizable()
                     .scaledToFit()
                     .clipShape(RoundedRectangle(cornerRadius: 12))
-                Text("上: できあがり　下: 撮った映像（白枠を自動で切り抜きます）")
+                Text("上: できる映像　下: 撮った映像（白い枠を切り抜く）")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -62,13 +56,13 @@ struct OnboardingView: View {
     // MARK: 2 枚目: どう使うか
 
     private var stepsPage: some View {
-        screen(title: "全員、試合に\n集中できる。",
-             lead: "録画を押したら、試合が終わるまで置きっぱなしで OK。") {
+        screen(title: "全員、試合に\n集中できる",
+             lead: "録画を押したら、試合が終わるまで置いたままで大丈夫です。") {
             VStack(alignment: .leading, spacing: 18) {
-                step(1, "スマホをコートの角の、高い所に置く")
+                step(1, "コートの角の、高いところに置く")
                 step(2, "いつものカメラで録画する")
-                step(3, "終わったら動画を選んで「作る」")
-                Label("アップロードはしません。iPhone の中だけでできあがります。", systemImage: "iphone")
+                step(3, "終わったら、動画を選んで「作る」")
+                Label("動画は iPhone の外に送りません。この iPhone の中だけで作ります。", systemImage: "iphone")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .padding(.top, 6)
@@ -90,13 +84,13 @@ struct OnboardingView: View {
     // MARK: 3 枚目: 向き・不向き
 
     private var fitPage: some View {
-        screen(title: "小さいコートに絞ったから、\nスマホ 1 台で撮れる。",
-             lead: "この広さなら、角に置いた iPhone にコート全体が入ります。カメラを動かす仕事は、撮ったあとにアプリが引き受けます。") {
+        screen(title: "小さいコートに絞ったから、\nスマホ 1 台で撮れる",
+             lead: "角に置いた広い画角のスマホに、コート全体が入ります。カメラを動かす仕事は、撮ったあとにアプリが引き受けます。") {
             VStack(alignment: .leading, spacing: 16) {
                 fitList("向いている", icon: "checkmark.circle.fill", color: Self.pitch,
-                        items: ["8人制・ソサイチ・フットサル", "あとで見返せれば十分", "コートの角の高い所に置ける"])
+                        items: ["8 人制・ソサイチ・フットサル", "あとで見返せれば十分", "コートの角の高いところに置ける"])
                 fitList("向いていない", icon: "xmark.circle", color: .secondary,
-                        items: ["11人制のフルピッチ", "ライブ配信", "スタッツ・戦術分析"])
+                        items: ["11 人制の広いピッチ", "ライブ配信", "スタッツ・戦術の分析"])
             }
         }
     }
