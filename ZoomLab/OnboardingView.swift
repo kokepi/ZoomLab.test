@@ -11,6 +11,7 @@ struct OnboardingView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            header
             TabView(selection: $page) {
                 zoomPage.tag(0)
                 stepsPage.tag(1)
@@ -31,16 +32,28 @@ struct OnboardingView: View {
             .padding(.horizontal, 24)
             .padding(.bottom, 12)
         }
-        .overlay(alignment: .topTrailing) {
-            // kickreel のロゴ（brand-kit/wordmark-compact-*.svg）。モックアップの logoInk / logoPaper と同じ高さと位置
-            Image("KickreelLogo")
+    }
+
+    /// ブラウザ版と同じ、クリームの地に左上のロゴ（モックアップの全画面のヘッダー）
+    private var header: some View {
+        HStack {
+            Image("KickreelLogo")   // kickreel の brand-kit/wordmark-light.svg
                 .resizable()
                 .scaledToFit()
-                .frame(height: 15)
-                .padding(16)
+                .frame(height: 26)
                 .accessibilityLabel("kickreel")
+            Spacer()
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 56)
+        .background(Self.cream.ignoresSafeArea(edges: .top))
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(Color(red: 16 / 255, green: 18 / 255, blue: 21 / 255).opacity(0.12)).frame(height: 1)
         }
     }
+
+    /// kickreel の Cream（brand-kit/tokens.css の --kr-bg）
+    static let cream = Color(red: 242 / 255, green: 241 / 255, blue: 234 / 255)
 
     /// kickreel の Pitch Green（brand-kit/tokens.css の --kr-accent）
     static let pitch = Color(red: 11 / 255, green: 61 / 255, blue: 46 / 255)
@@ -133,7 +146,7 @@ struct OnboardingView: View {
                 content()
             }
             .padding(.horizontal, 24)
-            .padding(.top, 56)
+            .padding(.top, 24)
             .padding(.bottom, 48)   // ページの点と重ならない
         }
     }
