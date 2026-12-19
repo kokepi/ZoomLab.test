@@ -48,6 +48,7 @@ console.log('撮影OK',await p.getByText('撮影 OK').count());await p.screensho
 await cl('動画を選ぶ画面へ');await cl('写真から選ぶ');await cl('作る');
 for(const[x,y]of[[269,439],[1104,292],[743,803],[138,384],[897,291],[1413,334]]){const bx=await p.getByRole('button',{name:/タップ/}).boundingBox();await p.mouse.click(bx.x+x/1600*bx.width,bx.y+y/900*bx.height)}
 await p.screenshot({path:path.join(OUT,'picked.png')});await p.waitForTimeout(1800);console.log('待つ',await p.getByText('閉じて大丈夫').count());
+await cl('通知をOKする');console.log('通知',await p.getByText('できたら通知で知らせます').count());
 await p.getByRole('button',{name:/試合の動画ができました/}).click({timeout:20000});await cl('再生');await p.waitForTimeout(1500);await cl('写真に保存');await p.waitForTimeout(1900);await p.screenshot({path:path.join(OUT,'end.png')});
 await cl('ゴールとピッチを選び直す');await cl('選ばずに進む');console.log('戻る',await p.getByText('試合の動画ができました').count());
 console.log('errors',[...errs]);await b.close()})();
