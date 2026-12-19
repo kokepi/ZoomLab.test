@@ -52,9 +52,9 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["ob1", "ob2", "ob3", "check", "open", "home", "chosen", "low", "pitch", "wait", "ready", "view", "trial"],"default":"ob1"},"$preview":{"width":390,"height":844}}'>
 const ITEMS = [
-  ['height', '高さ', '2〜4m の高さに置けます', 'dHeight'], ['space', '空き容量', '試合 1 分につき 170MB', 'dSpace'],
-  ['side', '横向き', 'iPhone を横にしました'], ['k4', '4K・30fps', '「設定」で選びました', 'd4k'], ['wide', '0.5×', 'いちばん広く映しました', 'dWide'],
-  ['frame', '構図', '4 つの角とゴール 2 つが入りました', 'dFrame'], ['power', '電池', '80% 以上か、充電しながら撮ります'], ['air', '機内モード', '着信で録画が止まらないようにします'], ['hands', '触らない', '試合が終わるまで録画のままにします']];
+  ['height', '高さ', '2〜4m の高さに置ける', 'dHeight'], ['space', '空き容量', '試合 1 分につき 170MB', 'dSpace'],
+  ['side', '横向き', 'iPhone を横にした'], ['k4', '4K・30fps', '「設定」で選んだ', 'd4k'], ['wide', '0.5×', 'いちばん広く映した', 'dWide'],
+  ['frame', '構図', '4 つの角とゴール 2 つが入った', 'dFrame'], ['power', '電池', '80% 以上、または充電しながら'], ['air', '機内モード', '着信で録画が止まらない'], ['hands', '触らない', '試合が終わるまで録画のまま']];
 const ANSWER = [[269,439],[1104,292],[743,803],[138,384],[897,291],[1413,334]].map(([x, y]) => ({ x, y }));
 const START = { ob1: {}, ob2: {}, ob3: {}, check: {}, open: { screen: 'check', open: 'height' }, home: {}, chosen: {}, low: { screen: 'chosen', low: true }, pitch: { points: ANSWER.slice(0, 1) }, wait: { pct: 38 }, ready: { screen: 'wait', pct: 100 }, view: {}, trial: {} };
 class Component extends DCLogic {
