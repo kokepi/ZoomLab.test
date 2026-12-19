@@ -39,14 +39,14 @@ struct OnboardingView: View {
     // MARK: 1 枚目: 何ができるか
 
     private var zoomPage: some View {
-        screen(title: "置いて撮るだけで、\n中継のような\nカメラワークに",
+        screen(title: "置いて撮るだけで、\n中継のような\nカメラワークになります",
              lead: "置いたスマホ 1 台の映像から、ボールや選手の動きにあわせて寄る映像を作ります。") {
             VStack(alignment: .leading, spacing: 6) {
                 Image("OnboardingZoom")
                     .resizable()
                     .scaledToFit()
                     .clipShape(RoundedRectangle(cornerRadius: 12))
-                Text("上: できる映像　下: 撮った映像（白い枠を切り抜く）")
+                Text("上: できる映像　下: 撮った映像（白い枠を切り抜きます）")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -56,12 +56,12 @@ struct OnboardingView: View {
     // MARK: 2 枚目: どう使うか
 
     private var stepsPage: some View {
-        screen(title: "全員、試合に\n集中できる",
+        screen(title: "全員、試合に\n集中できます",
              lead: "録画を押したら、試合が終わるまで置いたままで大丈夫です。") {
             VStack(alignment: .leading, spacing: 18) {
-                step(1, "コートの角の、高いところに置く")
-                step(2, "いつものカメラで録画する")
-                step(3, "終わったら、動画を選んで「作る」")
+                step(1, "コートの角の、高いところに置きます")
+                step(2, "いつものカメラで録画します")
+                step(3, "終わったら、動画を選んで「作る」を押します")
                 Label("動画は iPhone の外に送りません。この iPhone の中だけで作ります。", systemImage: "iphone")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -84,12 +84,12 @@ struct OnboardingView: View {
     // MARK: 3 枚目: 向き・不向き
 
     private var fitPage: some View {
-        screen(title: "小さいコートに絞ったから、\nスマホ 1 台で撮れる",
+        screen(title: "小さいコートに絞ったので、\nスマホ 1 台で撮れます",
              lead: "角に置いた広い画角のスマホに、コート全体が入ります。カメラを動かす仕事は、撮ったあとにアプリが引き受けます。") {
             VStack(alignment: .leading, spacing: 16) {
-                fitList("向いている", icon: "checkmark.circle.fill", color: Self.pitch,
+                fitList("向いています", icon: "checkmark.circle.fill", color: Self.pitch,
                         items: ["8 人制・ソサイチ・フットサル", "あとで見返せれば十分", "コートの角の高いところに置ける"])
-                fitList("向いていない", icon: "xmark.circle", color: .secondary,
+                fitList("向いていません", icon: "xmark.circle", color: .secondary,
                         items: ["11 人制の広いピッチ", "ライブ配信", "スタッツ・戦術の分析"])
             }
         }
