@@ -13,10 +13,18 @@
     "Camera.dc.html": {
       "h": 844,
       "is_interactive": true,
-      "title": "撮影チェックリスト：カメラの起動と設定を開いた",
+      "title": "撮影チェックリスト：カメラの使い方を確認を開いた",
       "w": 390,
       "x": 2820,
       "y": 1224
+    },
+    "Check.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "0 撮影チェックリスト",
+      "w": 390,
+      "x": 470,
+      "y": 0
     },
     "Height.dc.html": {
       "h": 844,
@@ -71,7 +79,7 @@
       "is_interactive": true,
       "title": "2 作る",
       "w": 390,
-      "x": 940,
+      "x": 1410,
       "y": 0
     },
     "Pick.dc.html": {
@@ -79,7 +87,7 @@
       "is_interactive": true,
       "title": "1 動画を選ぶ",
       "w": 390,
-      "x": 470,
+      "x": 940,
       "y": 0
     },
     "Pitch.dc.html": {
@@ -87,7 +95,7 @@
       "is_interactive": true,
       "title": "3 ゴールとピッチを選ぶ",
       "w": 390,
-      "x": 1410,
+      "x": 1880,
       "y": 0
     },
     "Pitch2.dc.html": {
@@ -110,7 +118,7 @@
       "h": 360,
       "title": "部品：試合の絵",
       "w": 640,
-      "x": 2900,
+      "x": 3370,
       "y": 0
     },
     "Trial.dc.html": {
@@ -126,7 +134,7 @@
       "is_interactive": true,
       "title": "4 閉じて待つ",
       "w": 390,
-      "x": 1880,
+      "x": 2350,
       "y": 0
     },
     "Watch.dc.html": {
@@ -134,7 +142,7 @@
       "is_interactive": true,
       "title": "5 見る・渡す",
       "w": 390,
-      "x": 2350,
+      "x": 2820,
       "y": 0
     }
   },
@@ -149,7 +157,7 @@
   "notes": {
     "flow": {
       "kind": "title1",
-      "maxW": 2740,
+      "maxW": 3210,
       "text": "撮影チェックリストから、見るまで",
       "x": 0,
       "y": -260
@@ -171,6 +179,7 @@
   },
   "order": [
     "Main.dc.html",
+    "Check.dc.html",
     "Pick.dc.html",
     "Make.dc.html",
     "Pitch.dc.html",
