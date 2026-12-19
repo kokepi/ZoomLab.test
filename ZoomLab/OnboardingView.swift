@@ -79,8 +79,11 @@ struct OnboardingView: View {
 
     private var stepsPage: some View {
         screen(title: "全員、試合に\n集中できます",
-             lead: "録画を押したら、試合が終わるまで置いたままで大丈夫です。") {
+             lead: "録画を押したら終了まで放置で OK だから、撮影担当がつきっきりになる必要はありません。") {
             VStack(alignment: .leading, spacing: 18) {
+                Text("必要なのは以下の 3 ステップ")
+                    .font(.system(size: 15, weight: .bold))
+                    .padding(.bottom, -10)   // リストとの間を 8pt にする（18 − 10）
                 step(1, "コートの角の、高いところに置く")
                 step(2, "いつものカメラで録画")
                 step(3, "終わったら、動画を選んで「作る」を押すだけ")
