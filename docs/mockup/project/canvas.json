@@ -10,6 +10,14 @@
       "x": 2350,
       "y": 1224
     },
+    "Camera.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "撮影チェックリスト：カメラの起動と設定を開いた",
+      "w": 390,
+      "x": 2820,
+      "y": 1224
+    },
     "Height.dc.html": {
       "h": 844,
       "is_interactive": true,
@@ -155,7 +163,7 @@
     },
     "more": {
       "kind": "title1",
-      "maxW": 2740,
+      "maxW": 3210,
       "text": "途中で出る画面",
       "x": 0,
       "y": 964
@@ -177,7 +185,8 @@
     "Intro3.dc.html",
     "Scene.dc.html",
     "Pitch2.dc.html",
-    "About.dc.html"
+    "About.dc.html",
+    "Camera.dc.html"
   ],
   "pages": [],
   "title": "ZoomLab 最小体験のモックアップ"

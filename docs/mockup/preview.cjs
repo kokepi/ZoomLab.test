@@ -44,9 +44,9 @@ for(const c of Object.keys(JSON.parse(comps))){const p=await open(c,c==='Scene'?
 const p=await open('Main');const cl=t=>p.getByRole('button',{name:t}).first().click({timeout:3000});
 for(const n of ['次へ','次へ','はじめる'])await cl(n);
 await cl('高さ');await cl('高い位置から撮るには');await p.screenshot({path:path.join(OUT,'gear.png'),fullPage:true});await cl('高い位置から撮るには');await cl('高さ');
-await cl('4K');await p.screenshot({path:path.join(OUT,'fourk.png')});await cl('4K');await cl('目立つ色');await p.screenshot({path:path.join(OUT,'color.png')});await p.getByRole('button',{name:'理解しました',exact:true}).click();
-for(const [n] of [['高さ'],['空き容量'],['4K'],['0.5×'],['構図']]){await cl(n);await p.getByRole('button',{name:n+(n==='4K'?'・30fps':'')+' OK',exact:true}).click()}
-for(const n of ['横向き','電池','機内モード','触らない'])await cl(n);
+await cl('カメラの起動と設定');await p.screenshot({path:path.join(OUT,'fourk.png'),fullPage:true});await cl('カメラの起動と設定');await cl('目立つ色');await p.screenshot({path:path.join(OUT,'color.png')});await p.getByRole('button',{name:'理解しました',exact:true}).click();
+for(const [n] of [['高さ'],['空き容量'],['カメラの起動と設定'],['構図']]){await cl(n);await p.getByRole('button',{name:n+' OK',exact:true}).click()}
+for(const n of ['横向き',/^4K・30fps/,'0.5×','電池','機内モード','触らない'])await cl(n);
 console.log('撮影OK',await p.getByText('撮影 OK').count());await p.screenshot({path:path.join(OUT,'flowdone.png')});
 await cl('撮影が終わったら動画を選ぶ画面へ');await cl('ファイルから選ぶ');await cl('作る');
 for(const[x,y]of[[269,439],[1104,292],[743,803],[138,384],[897,291],[1413,334]]){const bx=await p.getByRole('button',{name:/タップ/}).boundingBox();await p.mouse.click(bx.x+x/1600*bx.width,bx.y+y/900*bx.height)}
