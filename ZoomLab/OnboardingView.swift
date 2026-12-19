@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 初回起動のオンボーディング。文言と枚数の正本は docs/mockup/project/Main.dc.html（isOb1〜3）。
-/// 元はkickreel のダイナミックズームの LP（kickreel.app/lp/zoom）を 3 枚に絞ったもの。
+/// 元は kickreel のダイナミックズームの LP（kickreel.app/lp/zoom）を 3 枚に絞ったもの。
 /// 撮る前の要件（高さ・4K・0.5× など）は撮る前のチェックリストの領分なので、ここには書かない
 /// （docs/minimum-user-experience.md §3.2）。チェックリストができたら「はじめる」の次をそこにする。
 struct OnboardingView: View {
