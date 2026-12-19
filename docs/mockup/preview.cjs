@@ -39,13 +39,16 @@ fs.writeFileSync(path.join(OUT,'preview.html'),'<!doctype html><html lang="ja"><
 (async()=>{const b=await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });const errs=new Set();
 const open=async(c,w=390,h=844)=>{const p=await b.newPage({viewport:{width:w,height:h}});p.on('console',m=>m.type()==='error'&&errs.add(c+': '+m.text().slice(0,200)));p.on('pageerror',e=>errs.add(c+': '+e));await p.goto('file://'+path.join(OUT,'preview.html')+'#c='+c);await p.waitForTimeout(500);return p};
 for(const c of Object.keys(JSON.parse(comps))){const p=await open(c,c==='Scene'?640:390,c==='Scene'?360:844);await p.screenshot({path:path.join(OUT,c+'.png')});
- const o=await p.evaluate(()=>[...document.querySelectorAll('button,p,h1')].filter(e=>{const r=e.getBoundingClientRect();return r.right>391||(r.bottom>845&&!e.closest('[style*="overflow-y"]'))}).map(e=>e.textContent.slice(0,30)));if(o.length)console.log(c,'OUT',o);await p.close()}
+ const o=await p.evaluate(()=>[...document.querySelectorAll('button,p,h1')].filter(e=>{const r=e.getBoundingClientRect();return r.right>391||(r.bottom>845&&!e.closest('[style*="overflow-y"]')&&!e.closest('details:not([open])'))}).map(e=>e.textContent.slice(0,30)));if(o.length)console.log(c,'OUT',o);await p.close()}
 // 通し
 const p=await open('Main');const cl=t=>p.getByRole('button',{name:t}).first().click({timeout:3000});
+for(const n of ['次へ','次へ','はじめる'])await cl(n);
+await cl('高さ');await cl('高い位置から撮るには');await p.screenshot({path:path.join(OUT,'gear.png'),fullPage:true});await cl('高い位置から撮るには');await cl('高さ');
+await cl('4K');await p.screenshot({path:path.join(OUT,'fourk.png')});await cl('4K');await cl('目立つ色');await p.screenshot({path:path.join(OUT,'color.png')});await p.getByRole('button',{name:'理解しました',exact:true}).click();
 for(const [n] of [['高さ'],['空き容量'],['4K'],['0.5×'],['構図']]){await cl(n);await p.getByRole('button',{name:n+(n==='4K'?'・30fps':'')+' OK',exact:true}).click()}
 for(const n of ['横向き','電池','機内モード','触らない'])await cl(n);
 console.log('撮影OK',await p.getByText('撮影 OK').count());await p.screenshot({path:path.join(OUT,'flowdone.png')});
-await cl('動画を選ぶ画面へ');await cl('写真から選ぶ');await cl('作る');
+await cl('撮影が終わったら動画を選ぶ画面へ');await cl('ファイルから選ぶ');await cl('作る');
 for(const[x,y]of[[269,439],[1104,292],[743,803],[138,384],[897,291],[1413,334]]){const bx=await p.getByRole('button',{name:/タップ/}).boundingBox();await p.mouse.click(bx.x+x/1600*bx.width,bx.y+y/900*bx.height)}
 await p.screenshot({path:path.join(OUT,'picked.png')});await p.waitForTimeout(1800);console.log('待つ',await p.getByText('閉じて大丈夫').count());
 await p.getByRole('button',{name:/試合の動画ができました/}).click({timeout:20000});await cl('再生');await p.waitForTimeout(1500);await cl('写真に保存');await p.waitForTimeout(1900);await p.screenshot({path:path.join(OUT,'end.png')});

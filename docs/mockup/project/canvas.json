@@ -63,7 +63,7 @@
    "y": 1224,
    "w": 390,
    "h": 844,
-   "title": "撮る前：高さの説明を開いた",
+   "title": "撮影チェックリスト：高さの説明を開いた",
    "is_interactive": true
   },
   "Trial.dc.html": {
@@ -71,7 +71,7 @@
    "y": 1224,
    "w": 390,
    "h": 844,
-   "title": "撮る前：試し撮りを確かめた",
+   "title": "撮影チェックリスト：試し撮りを確かめた",
    "is_interactive": true
   },
   "LowRes.dc.html": {
@@ -96,6 +96,38 @@
    "w": 640,
    "h": 360,
    "title": "部品：試合の絵"
+  },
+  "Intro1.dc.html": {
+   "x": 0,
+   "y": 2448,
+   "w": 390,
+   "h": 844,
+   "title": "はじめて開いた 1：中継のように",
+   "is_interactive": true
+  },
+  "Intro2.dc.html": {
+   "x": 470,
+   "y": 2448,
+   "w": 390,
+   "h": 844,
+   "title": "はじめて開いた 2：置いたまま",
+   "is_interactive": true
+  },
+  "Intro3.dc.html": {
+   "x": 940,
+   "y": 2448,
+   "w": 390,
+   "h": 844,
+   "title": "はじめて開いた 3：向き・不向き",
+   "is_interactive": true
+  },
+  "Pitch2.dc.html": {
+   "x": 1880,
+   "y": 1224,
+   "w": 390,
+   "h": 844,
+   "title": "3 ゴールの次にピッチの角へ",
+   "is_interactive": true
   }
  },
  "order": [
@@ -109,13 +141,16 @@
   "Trial.dc.html",
   "LowRes.dc.html",
   "Ready.dc.html",
+  "Intro1.dc.html",
+  "Intro2.dc.html",
+  "Intro3.dc.html",
   "Scene.dc.html"
  ],
  "notes": {
   "flow": {
    "x": 0,
    "y": -260,
-   "text": "撮る前の確認から、見るまで",
+   "text": "撮影チェックリストから、見るまで",
    "kind": "title1",
    "maxW": 2740
   },
@@ -125,6 +160,13 @@
    "text": "途中で出る画面",
    "kind": "title1",
    "maxW": 2270
+  },
+  "intro": {
+   "x": 0,
+   "y": 2188,
+   "text": "はじめて開いたとき（そのあと撮影チェックリストへ）",
+   "kind": "title1",
+   "maxW": 1330
   }
  },
  "designSystems": []
