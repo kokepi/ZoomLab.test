@@ -88,7 +88,7 @@ struct OnboardingView: View {
              lead: "角に置いた広い画角のスマホに、コート全体が入ります。カメラを動かす仕事は、撮ったあとにアプリが引き受けます。") {
             VStack(alignment: .leading, spacing: 16) {
                 fitList("向いています", icon: "checkmark.circle.fill", color: Self.pitch,
-                        items: ["8 人制・ソサイチ・フットサル", "あとで見返せれば十分", "コートの角の高いところに置ける"])
+                        items: ["8 人制・ソサイチ・フットサル", "ライブ配信は不要", "コートの角の高いところに置ける"])
                 fitList("向いていません", icon: "xmark.circle", color: .secondary,
                         items: ["11 人制の広いピッチ", "ライブ配信", "スタッツ・戦術の分析"])
             }
