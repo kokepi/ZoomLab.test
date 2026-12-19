@@ -121,6 +121,14 @@
       "x": 3370,
       "y": 0
     },
+    "Space.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "撮影チェックリスト：空き容量の計算を開いた",
+      "w": 390,
+      "x": 3290,
+      "y": 1224
+    },
     "Trial.dc.html": {
       "h": 844,
       "is_interactive": true,
@@ -144,6 +152,14 @@
       "w": 390,
       "x": 2820,
       "y": 0
+    },
+    "Weather.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "撮影チェックリスト：天気への備えを開いた",
+      "w": 390,
+      "x": 3760,
+      "y": 1224
     }
   },
   "createdOnFiles": {
@@ -171,7 +187,7 @@
     },
     "more": {
       "kind": "title1",
-      "maxW": 3210,
+      "maxW": 4150,
       "text": "途中で出る画面",
       "x": 0,
       "y": 964
@@ -195,7 +211,9 @@
     "Scene.dc.html",
     "Pitch2.dc.html",
     "About.dc.html",
-    "Camera.dc.html"
+    "Camera.dc.html",
+    "Space.dc.html",
+    "Weather.dc.html"
   ],
   "pages": [],
   "title": "ZoomLab 最小体験のモックアップ"
